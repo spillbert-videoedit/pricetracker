@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Список цін</title>
+<meta name="description" content="Товари з цінами з Hotline: де дешевше купити, оплата частинами, доставка.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Список цін">
+<meta property="og:description" content="Товари з цінами з Hotline: де дешевше купити, оплата частинами, доставка.">
+<meta property="og:image" content="https://spillbert-videoedit.github.io/pricetracker/icon.png">
+<meta property="og:url" content="https://spillbert-videoedit.github.io/pricetracker/">
+<link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
@@ -52,6 +59,9 @@ dialog{width:min(1040px,calc(100vw - 24px));max-height:calc(100vh - 24px);paddin
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(20,22,26,.45)}
 .dhead{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:24px 32px 16px;border-bottom:1px solid var(--line)}
+.dstat{flex:1 1 100%;font-size:13px;line-height:18px;color:var(--mut)}
+.dstat b{color:var(--ink);font-weight:700}
+.dstat .good{color:var(--green-fg);font-weight:700}
 .dfilt{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}
 .dfilt .chip{height:40px;padding:0 16px;border-radius:20px;flex:none}
 .dfilt .sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
@@ -172,8 +182,12 @@ dialog{border-radius:20px}
     }).join('');
     const shops = (n) => `${n} ${plural(n, ['магазин', 'магазини', 'магазинів'])}`;
     const filt = `<div class="dfilt">${st.data.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${st.data.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">${esc(b.name)}</button>`).join('')}<span class="sep"></span>` : ''}<button class="chip" data-free="1" aria-pressed="${st.free}">Безкоштовна доставка</button><span class="cnt">${offers.length === c.o.length ? shops(c.o.length) : offers.length + ' з ' + shops(c.o.length)}</span></div>`;
+    // Чи зараз добрий момент: найнижча й середня ціна за останній місяць (або за час, поки товар відстежується)
+    const s = c.st;
+    const span = s ? (s.d >= 30 ? 'за 30 днів' : `за ${s.d} ${plural(s.d, ['день', 'дні', 'днів'])} спостереження`) : '';
+    const stat = s ? `<p class="dstat">${c.min && c.min.p <= s.lo ? `<span class="good">Зараз найнижча ціна ${span}</span>` : `Найнижча ${span}: <b>${fmt(s.lo)}</b>`} · середня ${fmt(s.av)}</p>` : '';
     const dlg = $('#dlg');
-    dlg.innerHTML = `<div class="dhead"><h2 id="dlg-title">${esc(c.t)}</h2><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a><button class="btn" data-close="1">Закрити</button>${filt}</div>
+    dlg.innerHTML = `<div class="dhead"><h2 id="dlg-title">${esc(c.t)}</h2><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a><button class="btn" data-close="1">Закрити</button>${stat}${filt}</div>
       <div class="dbody"><div class="rows">${rows || '<p class="empty">За цими умовами магазинів немає.</p>'}</div></div>`;
     if (!dlg.open) dlg.showModal();
     const again = focus && dlg.querySelector(focus);
