@@ -167,8 +167,9 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
     .then((text) => { loaded = Date.now(); if (text === raw) return; const d = JSON.parse(text); raw = text; const first = !st.data; st.data = d; if (first) shell(); bars(); grid(); })
     .catch(() => { if (!st.data) $('#app').innerHTML = '<p class="empty">Список зараз недоступний. Спробуй оновити сторінку трохи пізніше.</p>'; });
   pull();
-  // якщо вкладку лишили відкритою, свіжі ціни підтягуються, коли до неї повертаються
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loaded > 5 * 60 * 1000) pull(); });
+  // відкрита сторінка сама підтягує свіжі дані: раз на дві хвилини і коли до вкладки повертаються
+  setInterval(() => { if (!document.hidden) pull(); }, 2 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loaded > 30 * 1000) pull(); });
 })();
 </script>
 </body>
