@@ -47,9 +47,15 @@ select{height:44px;padding:0 44px 0 14px;border-radius:14px;border:1px solid var
 .vsub.up{color:var(--red-fg)}
 .btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--bd);background:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
-dialog{width:min(1040px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:28px 32px 32px;border:0;border-radius:28px;color:var(--ink)}
+dialog{width:min(1040px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:28px;color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(20,22,26,.45)}
-.dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.dhead{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:24px 32px 16px;border-bottom:1px solid var(--line)}
+.dfilt{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}
+.dfilt .chip{height:40px;padding:0 16px;border-radius:20px;flex:none}
+.dfilt .sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
+.dfilt .cnt{margin-left:auto;flex:none;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap}
+.dbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 32px 28px}
 .dhead h2{flex:1 1 240px;min-width:0;font-size:20px;line-height:26px;font-weight:800}
 .rows{display:flex;flex-direction:column;gap:8px}
 .vrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 130px 116px;column-gap:16px;align-items:center;min-height:64px;padding:10px 16px;border-radius:16px;border:1px solid var(--line)}
@@ -63,8 +69,28 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
 .vrow .free{color:var(--green-fg);font-weight:700}
 .tag{display:inline-block;height:22px;padding:0 9px;margin-left:8px;border-radius:11px;background:#FFD84D;color:#3D2F00;font-size:11px;line-height:20px;font-weight:800;vertical-align:middle}
 .empty{padding:40px 24px;border-radius:24px;background:var(--soft);text-align:center;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:16px}
-@media (max-width:760px){.page{padding:20px 16px 40px}.tools{margin-left:0;flex:1 1 100%}.search{flex:1 1 160px;width:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}dialog{padding:20px 16px 24px;border-radius:20px}.vrow{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:14px 16px}.vrow .btn{grid-column:1/-1}.vrow .c:nth-child(2){align-items:flex-end;text-align:right}}
-@media (max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}.tools select{flex:1 1 100%}}
+@media (max-width:760px){
+.page{padding:16px 16px 40px;gap:14px}
+/* на телефоні списки й банки — один рядок, що гортається вбік, а не стовпчик на пів екрана */
+.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none}
+#vl{flex:1 1 100%}
+.tools{margin-left:0;flex:1 1 100%;flex-wrap:nowrap}
+.search{flex:1 1 auto;width:auto;min-width:0}
+.tools select{flex:0 1 auto;max-width:56%;min-width:0;text-overflow:ellipsis}
+/* 16 px: iPhone не збільшує сторінку, коли тицяєш у поле */
+.search input,select{font-size:16px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+dialog{border-radius:20px}
+.dhead{padding:16px 16px 12px}
+.dbody{padding:12px 16px 20px}
+.dfilt{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.dfilt::-webkit-scrollbar{display:none}
+.dfilt .cnt{display:none}
+.vrow{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:14px 16px}.vrow .btn{grid-column:1/-1}.vrow .c:nth-child(2){align-items:flex-end;text-align:right}
+}
+@media (max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -77,7 +103,7 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
   const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
   const plural = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? f[2] : b === 1 ? f[0] : b > 1 && b < 5 ? f[1] : f[2]; };
   const when = (t) => { if (!t) return ''; const d = new Date(t); return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }) + ' о ' + d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); };
-  const st = { data: null, list: new URLSearchParams(location.search).get('l') || '', bank: '', sort: 'new', q: '', open: '' };
+  const st = { data: null, list: new URLSearchParams(location.search).get('l') || '', bank: '', free: false, sort: 'new', q: '', open: '' };
   const price = (c) => (st.bank ? (c.b[st.bank] ? c.b[st.bank].p : Infinity) : (c.min ? c.min.p : Infinity));
   const total = (o) => (st.bank && o.b[st.bank] && o.b[st.bank].tot) || o.p;
   const inList = (c, id) => id === 'all' || c.l === id;
@@ -86,7 +112,7 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
   function shell() {
     $('#app').innerHTML = `<header class="head"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><div><h1 id="vh"></h1><p id="vt"></p></div></header>
       <div class="bar"><nav class="chips" id="vl" aria-label="Списки"></nav>
-        <div class="tools"><div class="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><label class="sr" for="q">Пошук серед товарів</label><input id="q" type="search" placeholder="Пошук серед товарів" autocomplete="off"></div>
+        <div class="tools"><div class="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><label class="sr" for="q">Пошук серед товарів</label><input id="q" type="search" placeholder="Пошук товару" autocomplete="off"></div>
         <label class="sr" for="sort">Сортування</label><select id="sort"><option value="new">Спершу нові</option><option value="price">Спершу дешевші</option><option value="trend">Спершу ті, що подешевшали</option><option value="name">За назвою</option></select></div></div>
       <div class="chips" id="vb"></div>
       <div id="vg"></div>
@@ -129,11 +155,11 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
     if (st.open) openCard(st.open);
   }
 
-  function openCard(id) {
+  function openCard(id, focus) {
     const c = st.data.cards.find((x) => x.id === id);
     if (!c) return;
     st.open = id;
-    const offers = c.o.filter((o) => !st.bank || o.b[st.bank]).sort((a, b) => total(a) - total(b));
+    const offers = c.o.filter((o) => (!st.bank || o.b[st.bank]) && (!st.free || o.free)).sort((a, b) => total(a) - total(b));
     const rows = offers.map((o) => {
       const b = st.bank ? o.b[st.bank] : null;
       const mine = Object.keys(o.b).map((k) => (st.data.banks.find((x) => x.id === k) || { name: k }).name);
@@ -143,29 +169,34 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
         <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
         <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a></div>`;
     }).join('');
+    const shops = (n) => `${n} ${plural(n, ['магазин', 'магазини', 'магазинів'])}`;
+    const filt = `<div class="dfilt">${st.data.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${st.data.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">${esc(b.name)}</button>`).join('')}<span class="sep"></span>` : ''}<button class="chip" data-free="1" aria-pressed="${st.free}">Безкоштовна доставка</button><span class="cnt">${offers.length === c.o.length ? shops(c.o.length) : offers.length + ' з ' + shops(c.o.length)}</span></div>`;
     const dlg = $('#dlg');
-    dlg.innerHTML = `<div class="dhead"><h2 id="dlg-title">${esc(c.t)}</h2><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a><button class="btn" data-close="1">Закрити</button></div>
-      <div class="rows">${rows || '<p class="empty">Із цією оплатою магазинів немає.</p>'}</div>`;
+    dlg.innerHTML = `<div class="dhead"><h2 id="dlg-title">${esc(c.t)}</h2><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a><button class="btn" data-close="1">Закрити</button>${filt}</div>
+      <div class="dbody"><div class="rows">${rows || '<p class="empty">За цими умовами магазинів немає.</p>'}</div></div>`;
     if (!dlg.open) dlg.showModal();
+    const again = focus && dlg.querySelector(focus);
+    if (again) again.focus();
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-list],[data-clear]');
+    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-free],[data-list],[data-clear]');
     if (!t) { if (e.target === $('#dlg')) $('#dlg').close(); return; }
     if (t.dataset.open) openCard(t.dataset.open);
     else if (t.dataset.close) $('#dlg').close();
     else if (t.dataset.clear) { st.q = ''; $('#q').value = ''; grid(); $('#q').focus(); }
-    else if (t.hasAttribute('data-bank')) { st.bank = t.dataset.bank; bars(); grid(); }
+    else if (t.hasAttribute('data-free')) { st.free = !st.free; openCard(st.open, '[data-free]'); }
+    else if (t.hasAttribute('data-bank')) { const inDlg = !!t.closest('#dlg'), open = st.open; st.bank = t.dataset.bank; st.open = ''; bars(); grid(); if (inDlg) openCard(open, `[data-bank="${t.dataset.bank}"]`); }
     else if (t.dataset.list) { e.preventDefault(); st.list = t.dataset.list; history.replaceState(null, '', '?l=' + encodeURIComponent(st.list)); bars(); grid(); }
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'sort') { st.sort = e.target.value; grid(); } });
   document.addEventListener('input', (e) => { if (e.target.id === 'q') { st.q = e.target.value; grid(); } });
-  $('#dlg').addEventListener('close', () => { st.open = ''; });
+  $('#dlg').addEventListener('close', () => { st.open = ''; st.free = false; });
 
   let loaded = 0, raw = '';
-  const pull = () => fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  const pull = () => (loaded = Date.now(), fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then((text) => { loaded = Date.now(); if (text === raw) return; const d = JSON.parse(text); raw = text; const first = !st.data; st.data = d; if (first) shell(); bars(); grid(); })
-    .catch(() => { if (!st.data) $('#app').innerHTML = '<p class="empty">Список зараз недоступний. Спробуй оновити сторінку трохи пізніше.</p>'; });
+    .catch(() => { if (!st.data) $('#app').innerHTML = '<p class="empty">Список зараз недоступний. Спробуй оновити сторінку трохи пізніше.</p>'; }));
   pull();
   // відкрита сторінка сама підтягує свіжі дані: раз на дві хвилини і коли до вкладки повертаються
   setInterval(() => { if (!document.hidden) pull(); }, 2 * 60 * 1000);
