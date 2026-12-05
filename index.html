@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Список цін</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root{--ink:#14161A;--mut:#5B6270;--line:#E3E5EA;--bd:#C9CDD6;--well:#F1F2F4;--soft:#F4F5F7;--blue:#1D4ED8;--blue-bg:#EAF0FF;--blue-fg:#1D3FAE;--green-fg:#0B5C30}
+*{box-sizing:border-box}
+body{margin:0;font-family:Manrope,system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#fff;font-size:15px;line-height:22px}
+button,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+a{color:var(--blue)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.page{max-width:1360px;margin:0 auto;padding:32px 40px 56px;display:flex;flex-direction:column;gap:24px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{flex:none;width:44px;height:44px;border-radius:14px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.head h1{font-size:22px;line-height:28px;font-weight:800}
+.head p,.note{font-size:13px;line-height:18px;color:var(--mut)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--bd);background:#fff;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.tab[aria-current=page]{border-color:var(--blue);background:var(--blue-bg);color:var(--blue-fg)}
+select{height:44px;margin-left:auto;padding:0 44px 0 14px;border-radius:14px;border:1px solid var(--bd);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2314161A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 16px center;font-size:14px;font-weight:700;appearance:none;-webkit-appearance:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:32px 24px;align-items:start}
+.vcard{min-width:0;display:flex;flex-direction:column;gap:10px}
+.well{aspect-ratio:4/3;border-radius:24px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;width:100%}
+.well img{height:92%;aspect-ratio:1/1;object-fit:contain}
+.well span{font-size:12px;color:var(--mut)}
+.vcard h3{font-size:16px;line-height:22px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
+.vprice{display:flex;align-items:baseline;gap:10px;min-width:0}
+.vprice b{font-size:26px;line-height:32px;font-weight:800;white-space:nowrap}
+.vprice span,.vsub{font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vsub{min-height:18px}
+.btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--bd);background:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+dialog{width:min(1040px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:28px 32px 32px;border:0;border-radius:28px;color:var(--ink)}
+dialog::backdrop{background:rgba(20,22,26,.45)}
+.dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.dhead h2{flex:1 1 240px;min-width:0;font-size:20px;line-height:26px;font-weight:800}
+.rows{display:flex;flex-direction:column;gap:8px}
+.vrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 130px 116px;column-gap:16px;align-items:center;min-height:64px;padding:10px 16px;border-radius:16px;border:1px solid var(--line)}
+.vrow b{font-size:15px;line-height:20px;font-weight:800}
+.vrow .c{min-width:0;display:flex;flex-direction:column;gap:2px}
+.vrow .c>*{overflow-wrap:anywhere}
+.vrow .p>*{white-space:nowrap}
+.vrow small{font-size:12px;line-height:16px;color:var(--mut)}
+.vrow .p{align-items:flex-end}
+.vrow .p b{font-size:17px}
+.vrow .free{color:var(--green-fg);font-weight:700}
+.tag{display:inline-block;height:22px;padding:0 9px;margin-left:8px;border-radius:11px;background:#FFD84D;color:#3D2F00;font-size:11px;line-height:20px;font-weight:800;vertical-align:middle}
+.empty{padding:40px 24px;border-radius:24px;background:var(--soft);text-align:center;font-weight:700}
+@media (max-width:760px){.page{padding:20px 16px 40px}select{margin-left:0;flex:1 1 100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}dialog{padding:20px 16px 24px;border-radius:20px}.vrow{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:14px 16px}.vrow .btn{grid-column:1/-1}.vrow .c:nth-child(2){align-items:flex-end;text-align:right}}
+@media (max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="page" id="app"><p class="note">Завантажую список…</p></div>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
+  const plural = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? f[2] : b === 1 ? f[0] : b > 1 && b < 5 ? f[1] : f[2]; };
+  const when = (t) => { if (!t) return ''; const d = new Date(t); return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }) + ' о ' + d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); };
+  const st = { data: null, list: new URLSearchParams(location.search).get('l') || '', bank: '', sort: 'price', open: '' };
+  const price = (c) => (st.bank ? (c.b[st.bank] ? c.b[st.bank].p : Infinity) : (c.min ? c.min.p : Infinity));
+  const total = (o) => (st.bank && o.b[st.bank] && o.b[st.bank].tot) || o.p;
+
+  function render() {
+    const d = st.data;
+    const lists = d.lists || [];
+    if (!lists.some((l) => l.id === st.list)) st.list = lists.length ? lists[0].id : 'all';
+    const cur = lists.find((l) => l.id === st.list) || { id: 'all', name: 'Список цін' };
+    document.title = cur.name + ' — список цін';
+    let cards = d.cards.filter((c) => st.list === 'all' || c.l === st.list);
+    if (st.bank) cards = cards.filter((c) => c.b[st.bank]);
+    const num = (x, y) => (x === y ? 0 : x - y);
+    cards.sort(st.sort === 'name' ? (a, b) => a.t.localeCompare(b.t, 'uk') : (a, b) => num(price(a), price(b)));
+    const tabs = lists.length > 1 ? `<nav class="bar" aria-label="Списки">${lists.map((l) => `<a class="chip tab" href="?l=${encodeURIComponent(l.id)}" data-list="${esc(l.id)}" ${l.id === st.list ? 'aria-current="page"' : ''}>${esc(l.name)}</a>`).join('')}</nav>` : '';
+    const banks = d.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${d.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">Частинами: ${esc(b.name)}</button>`).join('')}` : '';
+    const grid = cards.map((c) => {
+      const v = st.bank ? c.b[st.bank] : null;
+      const p = price(c);
+      return `<article class="vcard"><button class="well vopen" data-open="${esc(c.id)}" aria-label="Де купити: ${esc(c.t)}">${c.img ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span>без фото</span>'}</button>
+        <h3>${esc(c.t)}</h3>
+        <div class="vprice"><b>${p === Infinity ? '—' : fmt(p)}</b><span>${v ? 'у ' + esc(v.s) : c.min ? 'у ' + esc(c.min.s) : 'немає пропозицій'}</span></div>
+        <p class="vsub">${v ? esc(v.t) : ''}</p>
+        <button class="btn" data-open="${esc(c.id)}">Де купити · ${c.o.length} ${plural(c.o.length, ['магазин', 'магазини', 'магазинів'])}</button></article>`;
+    }).join('');
+    $('#app').innerHTML = `<header class="head"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><div><h1>${esc(cur.name)}</h1><p>Ціни з Hotline · оновлено ${esc(when(d.at))}</p></div></header>
+      ${tabs}<div class="bar">${banks}<select id="sort" aria-label="Сортування"><option value="price" ${st.sort === 'price' ? 'selected' : ''}>Спершу дешевші</option><option value="name" ${st.sort === 'name' ? 'selected' : ''}>За назвою</option></select></div>
+      ${grid ? `<div class="grid">${grid}</div>` : '<p class="empty">Тут поки немає товарів.</p>'}
+      <p class="note">Сторінка лише для перегляду, оновлюється сама. Ціни й умови можуть змінитись: перед покупкою перевір їх на сайті магазину.</p>`;
+    if (st.open) openCard(st.open);
+  }
+
+  function openCard(id) {
+    const c = st.data.cards.find((x) => x.id === id);
+    if (!c) return;
+    st.open = id;
+    const offers = c.o.filter((o) => !st.bank || o.b[st.bank]).sort((a, b) => total(a) - total(b));
+    const rows = offers.map((o) => {
+      const b = st.bank ? o.b[st.bank] : null;
+      const mine = Object.keys(o.b).map((k) => (st.data.banks.find((x) => x.id === k) || { name: k }).name);
+      return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}</span><small>${esc(o.r)}</small></div>
+        <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : '<small>Без оплати частинами</small>')}</div>
+        <div class="c"><span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span><small>${esc(o.fr)}</small></div>
+        <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
+        <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a></div>`;
+    }).join('');
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<div class="dhead"><h2 id="dlg-title">${esc(c.t)}</h2><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a><button class="btn" data-close="1">Закрити</button></div>
+      <div class="rows">${rows || '<p class="empty">Із цією оплатою магазинів немає.</p>'}</div>`;
+    if (!dlg.open) dlg.showModal();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-list]');
+    if (!t) { if (e.target === $('#dlg')) $('#dlg').close(); return; }
+    if (t.dataset.open) openCard(t.dataset.open);
+    else if (t.dataset.close) $('#dlg').close();
+    else if (t.dataset.bank != null && t.hasAttribute('data-bank')) { st.bank = t.dataset.bank; render(); }
+    else if (t.dataset.list) { e.preventDefault(); st.list = t.dataset.list; history.replaceState(null, '', '?l=' + encodeURIComponent(st.list)); render(); }
+  });
+  document.addEventListener('change', (e) => { if (e.target.id === 'sort') { st.sort = e.target.value; render(); } });
+  $('#dlg').addEventListener('close', () => { st.open = ''; });
+
+  let loaded = 0;
+  const pull = () => fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { loaded = Date.now(); if (st.data && st.data.at === d.at) return; st.data = d; render(); })
+    .catch(() => { if (!st.data) $('#app').innerHTML = '<p class="empty">Список зараз недоступний. Спробуй оновити сторінку трохи пізніше.</p>'; });
+  pull();
+  // якщо вкладку лишили відкритою, свіжі ціни підтягуються, коли до неї повертаються
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - loaded > 5 * 60 * 1000) pull(); });
+})();
+</script>
+</body>
+</html>
