@@ -28,6 +28,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .page{max-width:1360px;margin:0 auto;padding:32px 40px 56px;display:flex;flex-direction:column;gap:20px}
 .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{flex:none;width:44px;height:44px;border-radius:14px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.head>div{flex:1 1 0;min-width:0}
 .head h1{font-size:22px;line-height:28px;font-weight:800}
 .head p,.note{font-size:13px;line-height:18px;color:var(--mut)}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -55,10 +56,16 @@ select{height:44px;padding:0 44px 0 14px;border-radius:14px;border:1px solid var
 .vsub.up{color:var(--red-fg)}
 .btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--bd);background:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
-dialog{width:min(1040px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:28px;color:var(--ink);overflow:hidden}
+/* висота у відсотках від видимої частини екрана, а не у vh: на телефоні vh рахується разом із панеллю браузера, і верх вікна ховався */
+dialog{width:min(1040px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:28px;color:var(--ink);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(20,22,26,.45)}
-.dhead{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:24px 32px 16px;border-bottom:1px solid var(--line)}
+html.lock{overflow:hidden}
+.dtop{flex:none;display:flex;align-items:center;gap:12px;padding:24px 32px 0;background:#fff}
+.dtop h2{flex:1 1 0;min-width:0;font-size:20px;line-height:26px;font-weight:800;overflow-wrap:anywhere}
+.xbtn{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.dhead{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 32px 16px;border-bottom:1px solid var(--line)}
+.dhead .hl{display:none}
 .dstat{flex:1 1 100%;font-size:13px;line-height:18px;color:var(--mut)}
 .dstat b{color:var(--ink);font-weight:700}
 .dstat .good{color:var(--green-fg);font-weight:700}
@@ -67,7 +74,6 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
 .dfilt .sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
 .dfilt .cnt{margin-left:auto;flex:none;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap}
 .dbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 32px 28px}
-.dhead h2{flex:1 1 240px;min-width:0;font-size:20px;line-height:26px;font-weight:800}
 .rows{display:flex;flex-direction:column;gap:8px}
 .vrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 130px 116px;column-gap:16px;align-items:center;min-height:64px;padding:10px 16px;border-radius:16px;border:1px solid var(--line)}
 .vrow b{font-size:15px;line-height:20px;font-weight:800}
@@ -93,15 +99,45 @@ dialog::backdrop{background:rgba(20,22,26,.45)}
 /* 16 px: iPhone не збільшує сторінку, коли тицяєш у поле */
 .search input,select{font-size:16px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
-dialog{border-radius:20px}
-.dhead{padding:16px 16px 12px}
-.dbody{padding:12px 16px 20px}
+/* вікно магазинів на телефоні: притиснуте до верху екрана й гортається цілком; назва з хрестиком лишаються на місці */
+dialog{top:8px;bottom:auto;left:8px;right:8px;margin:0;width:auto;max-width:none;max-height:calc(100% - 16px);border-radius:20px}
+dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.dtop{position:sticky;top:0;z-index:2;align-items:flex-start;padding:12px 12px 12px 16px;border-bottom:1px solid var(--line)}
+.dtop h2{font-size:17px;line-height:22px;margin:11px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dtop .hl{display:none}
+.dhead{padding:12px 16px;border-bottom:0}
+.dhead .hl{display:inline-flex;flex:1 1 100%}
+.dbody{overflow:visible;padding:0 16px 20px}
 .dfilt{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .dfilt::-webkit-scrollbar{display:none}
 .dfilt .cnt{display:none}
-.vrow{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:14px 16px}.vrow .btn{grid-column:1/-1}.vrow .c:nth-child(2){align-items:flex-end;text-align:right}
+/* рядок магазину: назва й ціна в першому рядку, далі відгуки, оплата частинами й доставка на всю ширину */
+.vrow{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:start;padding:14px 16px}
+.vrow .c:first-child{display:contents}
+.vrow .c:first-child>span{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere}
+.vrow .c:first-child>small{grid-column:1/-1;grid-row:2}
+.vrow .c:first-child>small:empty{display:none}
+.vrow .c.p{grid-column:2;grid-row:1}
+.vrow .c:nth-child(2){grid-column:1/-1;grid-row:3;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 5px}
+.vrow .c:nth-child(2)>small:not(:last-child)::after{content:":"}
+.vrow .c:nth-child(3){grid-column:1/-1;grid-row:4}
+.vrow .c:nth-child(3)>small:empty{display:none}
+.vrow .btn{grid-column:1/-1;grid-row:5;margin-top:8px}
 }
-@media (max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* вузький телефон: товари списком — фото ліворуч, назва й ціна праворуч, на екрані вміщується кілька товарів */
+@media (max-width:480px){
+.grid{grid-template-columns:minmax(0,1fr);gap:0}
+.vcard{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.vcard:first-child{border-top:0;padding-top:0}
+.vcard .well{grid-column:1;grid-row:1/span 4;aspect-ratio:1/1;border-radius:16px}
+.vcard h3,.vcard .vprice,.vcard .vsub,.vcard>.btn{grid-column:2}
+.vcard h3{min-height:0;font-size:15px;line-height:20px}
+.vprice{flex-wrap:wrap;column-gap:8px;row-gap:0;margin-top:4px}
+.vprice b{font-size:20px;line-height:26px}
+.vsub{min-height:0}
+.vsub:empty{display:none}
+.vcard>.btn{justify-self:start;height:40px;margin-top:8px;padding:0 14px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -123,7 +159,7 @@ dialog{border-radius:20px}
   function shell() {
     $('#app').innerHTML = `<header class="head"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><div><h1 id="vh"></h1><p id="vt"></p></div></header>
       <div class="bar"><nav class="chips" id="vl" aria-label="Списки"></nav>
-        <div class="tools"><div class="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><label class="sr" for="q">Пошук серед товарів</label><input id="q" type="search" placeholder="Пошук товару" autocomplete="off"></div>
+        <div class="tools"><div class="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><label class="sr" for="q">Пошук серед товарів</label><input id="q" type="search" placeholder="${matchMedia('(max-width:760px)').matches ? 'Пошук' : 'Пошук товару'}" autocomplete="off"></div>
         <label class="sr" for="sort">Сортування</label><select id="sort"><option value="new">Спершу нові</option><option value="price">Спершу дешевші</option><option value="trend">Спершу ті, що подешевшали</option><option value="name">За назвою</option></select></div></div>
       <div class="chips" id="vb"></div>
       <div id="vg"></div>
@@ -137,7 +173,7 @@ dialog{border-radius:20px}
     const cur = lists.find((l) => l.id === st.list) || { id: 'all', name: 'Список цін' };
     document.title = cur.name + ' — список цін';
     $('#vh').textContent = cur.name;
-    $('#vt').textContent = 'Ціни з Hotline · оновлено ' + when(d.at);
+    $('#vt').textContent = (d.cards.some((c) => c.o.some((o) => o.r === 'з E-Katalog')) ? 'Ціни з Hotline та E-Katalog' : 'Ціни з Hotline') + ' · оновлено ' + when(d.at);
     $('#vl').innerHTML = lists.length > 1 ? lists.map((l) => `<a class="chip tab" href="?l=${encodeURIComponent(l.id)}" data-list="${esc(l.id)}" ${l.id === st.list ? 'aria-current="page"' : ''}>${esc(l.id === 'all' ? 'Усі' : l.name)} · ${d.cards.filter((c) => inList(c, l.id)).length}</a>`).join('') : '';
     $('#vb').innerHTML = d.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${d.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">Частинами: ${esc(b.name)}</button>`).join('')}` : '';
   }
@@ -175,7 +211,7 @@ dialog{border-radius:20px}
       const b = st.bank ? o.b[st.bank] : null;
       const mine = Object.keys(o.b).map((k) => (st.data.banks.find((x) => x.id === k) || { name: k }).name);
       return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}</span><small>${esc(o.r)}</small></div>
-        <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : '<small>Без оплати частинами</small>')}</div>
+        <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : `<small>${o.r === 'з E-Katalog' ? 'Оплату частинами уточнюй у магазині' : 'Без оплати частинами'}</small>`)}</div>
         <div class="c"><span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span><small>${esc(o.fr)}</small></div>
         <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
         <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a></div>`;
@@ -187,9 +223,21 @@ dialog{border-radius:20px}
     const span = s ? (s.d >= 30 ? 'за 30 днів' : `за ${s.d} ${plural(s.d, ['день', 'дні', 'днів'])} спостереження`) : '';
     const stat = s ? `<p class="dstat">${c.min && c.min.p <= s.lo ? `<span class="good">Зараз найнижча ціна ${span}</span>` : `Найнижча ${span}: <b>${fmt(s.lo)}</b>`} · середня ${fmt(s.av)}</p>` : '';
     const dlg = $('#dlg');
-    dlg.innerHTML = `<div class="dhead"><h2 id="dlg-title">${esc(c.t)}</h2><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a><button class="btn" data-close="1">Закрити</button>${stat}${filt}</div>
+    const hot = `<a class="btn hl" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a>`;
+    const keep = dlg.open ? [dlg.scrollTop, (dlg.querySelector('.dbody') || {}).scrollTop || 0] : [0, 0];
+    dlg.innerHTML = `<div class="dtop"><h2 id="dlg-title">${esc(c.t)}</h2>${hot}<button class="xbtn" data-close="1" aria-label="Закрити" title="Закрити"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+      <div class="dhead">${hot}${stat}${filt}</div>
       <div class="dbody"><div class="rows">${rows || '<p class="empty">За цими умовами магазинів немає.</p>'}</div></div>`;
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) {
+      dlg.showModal();
+      document.documentElement.classList.add('lock');
+      // системна кнопка «Назад» на телефоні закриває вікно, а не всю сторінку
+      if (!(history.state && history.state.card)) history.pushState({ card: id }, '');
+    } else {
+      // список перемальовано (фільтр або свіжі дані) — лишаємось на тому ж місці
+      dlg.scrollTop = keep[0];
+      dlg.querySelector('.dbody').scrollTop = keep[1];
+    }
     const again = focus && dlg.querySelector(focus);
     if (again) again.focus();
   }
@@ -202,11 +250,18 @@ dialog{border-radius:20px}
     else if (t.dataset.clear) { st.q = ''; $('#q').value = ''; grid(); $('#q').focus(); }
     else if (t.hasAttribute('data-free')) { st.free = !st.free; openCard(st.open, '[data-free]'); }
     else if (t.hasAttribute('data-bank')) { const inDlg = !!t.closest('#dlg'), open = st.open; st.bank = t.dataset.bank; st.open = ''; bars(); grid(); if (inDlg) openCard(open, `[data-bank="${t.dataset.bank}"]`); }
-    else if (t.dataset.list) { e.preventDefault(); st.list = t.dataset.list; history.replaceState(null, '', '?l=' + encodeURIComponent(st.list)); bars(); grid(); }
+    else if (t.dataset.list) { e.preventDefault(); st.list = t.dataset.list; history.replaceState(history.state, '', '?l=' + encodeURIComponent(st.list)); bars(); grid(); }
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'sort') { st.sort = e.target.value; grid(); } });
   document.addEventListener('input', (e) => { if (e.target.id === 'q') { st.q = e.target.value; grid(); } });
-  $('#dlg').addEventListener('close', () => { st.open = ''; st.free = false; });
+  $('#dlg').addEventListener('close', () => {
+    st.open = ''; st.free = false;
+    document.documentElement.classList.remove('lock');
+    if (history.state && history.state.card) history.back();
+  });
+  window.addEventListener('popstate', () => { if ($('#dlg').open) $('#dlg').close(); });
+  // сторінку перезавантажили з відкритим вікном: зайвий запис в історії не потрібен
+  if (history.state && history.state.card) history.replaceState(null, '', location.href);
 
   let loaded = 0, raw = '';
   const pull = () => (loaded = Date.now(), fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
