@@ -188,7 +188,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   const st = { data: null, list: new URLSearchParams(location.search).get('l') || '', bank: '', free: false, sort: 'new', dsort: 'price', q: '', open: '' };
   // Відбиток цієї версії сторінки (вписує трекер під час публікації). У даних лежить відбиток найсвіжішої: якщо вони різні,
   // телефон показує стару сторінку зі свого кешу, і її треба перезавантажити.
-  const VV = '30471:lnmlqr';
+  const VV = '30603:z1eyk6';
   const phone = matchMedia('(max-width:760px)');
   const hint = () => (phone.matches ? 'Пошук' : 'Пошук товару');
   // [відсоток добрих відгуків, скільки відгуків]; у старих даних чисел немає — беремо їх із тексту
@@ -225,7 +225,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     const cur = lists.find((l) => l.id === st.list) || { id: 'all', name: 'Список цін' };
     document.title = cur.name + ' — список цін';
     $('#vh').textContent = cur.name;
-    $('#vt').textContent = (d.cards.some((c) => c.o.some((o) => o.r === 'з E-Katalog')) ? 'Ціни з Hotline та E-Katalog' : 'Ціни з Hotline') + ' · оновлено ' + when(d.at);
+    $('#vt').textContent = 'Ціни з ' + ['Hotline', ...['E-Katalog', 'Prom', 'Rozetka'].filter((s) => d.cards.some((c) => c.o.some((o) => String(o.r).startsWith('з ' + s))))].join(', ').replace(/, ([^,]+)$/, ' та $1') + ' · оновлено ' + when(d.at);
     $('#vl').innerHTML = lists.length > 1 ? lists.map((l) => `<a class="chip tab" href="?l=${encodeURIComponent(l.id)}" data-list="${esc(l.id)}" ${l.id === st.list ? 'aria-current="page"' : ''}>${esc(l.id === 'all' ? 'Усі' : l.name)} · ${d.cards.filter((c) => inList(c, l.id)).length}</a>`).join('') : '';
     $('#vb').innerHTML = d.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${d.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">Частинами: ${esc(b.name)}</button>`).join('')}` : '';
     $('#vl').scrollLeft = was[0];
@@ -289,7 +289,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       const b = st.bank ? o.b[st.bank] : null;
       const mine = Object.keys(o.b).map((k) => (st.data.banks.find((x) => x.id === k) || { name: k }).name);
       return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}</span><small>${esc(o.r)}</small></div>
-        <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : `<small>${o.r === 'з E-Katalog' ? 'Оплату частинами уточнюй у магазині' : 'Без оплати частинами'}</small>`)}</div>
+        <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : `<small>${o.u || o.r === 'з E-Katalog' ? 'Оплату частинами уточнюй у магазині' : 'Без оплати частинами'}</small>`)}</div>
         <div class="c"><span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span><small>${esc(o.fr)}</small></div>
         <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
         <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a></div>`;
@@ -304,7 +304,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     const span = s ? (s.d >= 30 ? 'за 30 днів' : `за ${s.d} ${plural(s.d, ['день', 'дні', 'днів'])} спостереження`) : '';
     const stat = s ? `<p class="dstat">${c.min && c.min.p <= s.lo ? `<span class="good">Зараз найнижча ціна ${span}</span>` : `Найнижча ${span}: <b>${fmt(s.lo)}</b>`} · середня ${fmt(s.av)}</p>` : '';
     const dlg = $('#dlg');
-    const hot = `<a class="btn hl" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити на Hotline</a>`;
+    const hot = `<a class="btn hl" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.src === 'shop' ? 'Відкрити в магазині' : 'Відкрити на Hotline'}</a>`;
     const keep = dlg.open ? [dlg.scrollTop, (dlg.querySelector('.dbody') || {}).scrollTop || 0, (dlg.querySelector('.dfilt') || {}).scrollLeft || 0] : [0, 0, 0];
     dlg.innerHTML = `<div class="dtop"><h2 id="dlg-title" tabindex="-1">${esc(c.t)}</h2>${hot}<button class="xbtn" data-close="1" aria-label="Закрити" title="Закрити"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
       <div class="dhead">${desc}${hot}${stat}${ctl}</div>
