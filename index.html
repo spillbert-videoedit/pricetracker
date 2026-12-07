@@ -65,6 +65,15 @@ select{height:44px;padding:0 44px 0 14px;border-radius:14px;border:1px solid var
 .vsub{min-height:18px;font-weight:600}
 .vsub.down{color:var(--green-fg)}
 .vsub.up{color:var(--red-fg)}
+/* немає в наявності: сіре фото з позначкою, остання ціна закреслена */
+.well{position:relative}
+.vcard.nostock .well img{opacity:.45;filter:grayscale(1)}
+.vcard.nostock h3,.vcard.nostock .vdesc{color:var(--mut)}
+.well .nst{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);padding:5px 10px;border-radius:12px;background:#3A3F48;color:#fff;font-size:13px;line-height:16px;font-weight:800;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vprice s.lastp{font-size:22px;line-height:32px;font-weight:800;color:var(--mut);white-space:nowrap;text-decoration-thickness:2px}
+.vprice .nsw{font-weight:600}
+.dstat .nsl{color:var(--ink);font-weight:700}
+.tag.pre{margin-left:0}
 .btn{height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--bd);background:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 /* висота у відсотках від видимої частини екрана, а не у vh: на телефоні vh рахується разом із панеллю браузера, і верх вікна ховався */
@@ -163,6 +172,8 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 .vcard{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
 .vcard:first-child{border-top:0;padding-top:0}
 .vcard .well{grid-column:1;grid-row:1/span 5;aspect-ratio:1/1;border-radius:16px}
+.well .nst{left:6px;right:6px;top:6px;max-width:none;padding:4px 6px;border-radius:8px;font-size:11px;line-height:14px;white-space:normal;text-align:center}
+.vprice s.lastp{font-size:20px}
 .vcard h3,.vcard .vdesc,.vcard .vprice,.vcard .vsub,.vcard>.btn{grid-column:2}
 .vcard h3{min-height:0;font-size:15px;line-height:20px}
 .grid.wd .vdesc{min-height:0;margin-top:2px}
@@ -185,10 +196,14 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   const fmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
   const plural = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? f[2] : b === 1 ? f[0] : b > 1 && b < 5 ? f[1] : f[2]; };
   const when = (t) => { if (!t) return ''; const d = new Date(t); return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }) + ' о ' + d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); };
-  const st = { data: null, list: new URLSearchParams(location.search).get('l') || '', bank: '', free: false, sort: 'new', dsort: 'price', q: '', open: '' };
+  const st = { data: null, list: new URLSearchParams(location.search).get('l') || '', bank: '', free: false, inStock: false, sort: 'new', dsort: 'price', q: '', open: '' };
+  // товару зараз ніде немає (ns: 'out' чи 'gone'): сіра картка, завжди в кінці списку
+  const nost = (c) => c.ns === 'out' || c.ns === 'gone';
+  const day = (t) => new Date(t).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+  const NS_TEXT = { out: 'Немає в наявності', gone: 'Товар зник із сайту' };
   // Відбиток цієї версії сторінки (вписує трекер під час публікації). У даних лежить відбиток найсвіжішої: якщо вони різні,
   // телефон показує стару сторінку зі свого кешу, і її треба перезавантажити.
-  const VV = '30603:z1eyk6';
+  const VV = '33272:qpsi0c';
   const phone = matchMedia('(max-width:760px)');
   const hint = () => (phone.matches ? 'Пошук' : 'Пошук товару');
   // [відсоток добрих відгуків, скільки відгуків]; у старих даних чисел немає — беремо їх із тексту
@@ -227,7 +242,10 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     $('#vh').textContent = cur.name;
     $('#vt').textContent = 'Ціни з ' + ['Hotline', ...['E-Katalog', 'Prom', 'Rozetka'].filter((s) => d.cards.some((c) => c.o.some((o) => String(o.r).startsWith('з ' + s))))].join(', ').replace(/, ([^,]+)$/, ' та $1') + ' · оновлено ' + when(d.at);
     $('#vl').innerHTML = lists.length > 1 ? lists.map((l) => `<a class="chip tab" href="?l=${encodeURIComponent(l.id)}" data-list="${esc(l.id)}" ${l.id === st.list ? 'aria-current="page"' : ''}>${esc(l.id === 'all' ? 'Усі' : l.name)} · ${d.cards.filter((c) => inList(c, l.id)).length}</a>`).join('') : '';
-    $('#vb').innerHTML = d.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${d.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">Частинами: ${esc(b.name)}</button>`).join('')}` : '';
+    const outs = d.cards.filter((c) => inList(c, st.list) && nost(c)).length;
+    if (!outs) st.inStock = false;
+    $('#vb').innerHTML = (d.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${d.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">Частинами: ${esc(b.name)}</button>`).join('')}` : '')
+      + (outs ? `${d.banks.length ? '<span class="sep"></span>' : ''}<button class="chip" data-instock="1" aria-pressed="${st.inStock}">Лише в наявності</button>` : '');
     $('#vl').scrollLeft = was[0];
     $('#vb').scrollLeft = was[1];
     fades();
@@ -235,22 +253,28 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 
   function grid() {
     const q = st.q.trim().toLowerCase();
-    let cards = st.data.cards.filter((c) => inList(c, st.list) && (!st.bank || c.b[st.bank]) && (!q || (c.t + ' ' + (c.d || '')).toLowerCase().includes(q)));
+    let cards = st.data.cards.filter((c) => inList(c, st.list) && (!st.bank || c.b[st.bank]) && !(st.inStock && nost(c)) && (!q || (c.t + ' ' + (c.d || '')).toLowerCase().includes(q)));
     const wd = cards.some((c) => c.d);
     const num = (x, y) => (x === y ? 0 : x - y);
     if (st.sort === 'name') cards = cards.slice().sort((a, b) => a.t.localeCompare(b.t, 'uk'));
     else if (st.sort === 'price') cards = cards.slice().sort((a, b) => num(price(a), price(b)));
     else if (st.sort === 'trend') cards = cards.slice().sort((a, b) => (a.tr || 0) - (b.tr || 0));
+    cards = [...cards.filter((c) => !nost(c)), ...cards.filter(nost)];
     const html = cards.map((c) => {
       const v = st.bank ? c.b[st.bank] : null;
       const p = price(c);
       const tr = c.tr || 0;
-      const sub = v ? `<p class="vsub">${esc(v.t)}</p>` : tr < 0 ? `<p class="vsub down">Ціна впала на ${fmt(-tr)}</p>` : tr > 0 ? `<p class="vsub up">Ціна зросла на ${fmt(tr)}</p>` : '<p class="vsub"></p>';
-      return `<article class="vcard" data-id="${esc(c.id)}"><button class="well vopen" data-open="${esc(c.id)}" aria-label="Де купити: ${esc(c.t)}">${c.img ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span>без фото</span>'}</button>
+      const out = nost(c);
+      const sub = out ? `<p class="vsub">${c.nd ? 'з ' + esc(day(c.nd)) : ''}${c.lp ? ` · остання ціна${c.lp.s ? ' у ' + esc(c.lp.s) : ''}` : ''}</p>`
+        : v ? `<p class="vsub">${esc(v.t)}</p>` : c.ns === 'order' ? '<p class="vsub"><span class="tag pre">під замовлення</span></p>'
+        : tr < 0 ? `<p class="vsub down">Ціна впала на ${fmt(-tr)}</p>` : tr > 0 ? `<p class="vsub up">Ціна зросла на ${fmt(tr)}</p>` : '<p class="vsub"></p>';
+      const priceRow = out ? `<div class="vprice">${c.lp ? `<s class="lastp">${fmt(c.lp.p)}</s>` : ''}<span class="nsw">${esc(NS_TEXT[c.ns].toLowerCase())}</span></div>`
+        : `<div class="vprice"><b>${p === Infinity ? '—' : fmt(p)}</b><span>${v ? 'у ' + esc(v.s) : c.min ? 'у ' + esc(c.min.s) : 'немає пропозицій'}</span></div>`;
+      return `<article class="vcard${out ? ' nostock' : ''}" data-id="${esc(c.id)}"><button class="well vopen" data-open="${esc(c.id)}" aria-label="${out ? esc(NS_TEXT[c.ns]) + ': ' : 'Де купити: '}${esc(c.t)}">${c.img ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span>без фото</span>'}${out ? `<i class="nst">${esc(NS_TEXT[c.ns])}</i>` : ''}</button>
         <h3>${esc(c.t)}</h3>${wd ? `<p class="vdesc">${esc(c.d || '')}</p>` : ''}
-        <div class="vprice"><b>${p === Infinity ? '—' : fmt(p)}</b><span>${v ? 'у ' + esc(v.s) : c.min ? 'у ' + esc(c.min.s) : 'немає пропозицій'}</span></div>
+        ${priceRow}
         ${sub}
-        <button class="btn" data-open="${esc(c.id)}">Де купити · ${c.o.length} ${plural(c.o.length, ['магазин', 'магазини', 'магазинів'])}</button></article>`;
+        <button class="btn" data-open="${esc(c.id)}">${out ? 'Детальніше' : `Де купити · ${c.o.length} ${plural(c.o.length, ['магазин', 'магазини', 'магазинів'])}`}</button></article>`;
     }).join('');
     $('#vg').innerHTML = html ? `<div class="grid${wd ? ' wd' : ''}">${html}</div>`
       : q ? `<div class="empty"><span>Нічого не знайдено за запитом «${esc(st.q.trim())}».</span><button class="btn" data-clear="1">Показати все</button></div>`
@@ -302,13 +326,14 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     // Чи зараз добрий момент: найнижча й середня ціна за останній місяць (або за час, поки товар відстежується)
     const s = c.st;
     const span = s ? (s.d >= 30 ? 'за 30 днів' : `за ${s.d} ${plural(s.d, ['день', 'дні', 'днів'])} спостереження`) : '';
-    const stat = s ? `<p class="dstat">${c.min && c.min.p <= s.lo ? `<span class="good">Зараз найнижча ціна ${span}</span>` : `Найнижча ${span}: <b>${fmt(s.lo)}</b>`} · середня ${fmt(s.av)}</p>` : '';
+    const stat = nost(c) ? `<p class="dstat"><span class="nsl">${esc(NS_TEXT[c.ns])}${c.nd ? ' з ' + esc(day(c.nd).replace(/\.$/, '')) : ''}.</span>${c.lp ? ` Остання ціна <b>${fmt(c.lp.p)}</b>${c.lp.s ? ' у ' + esc(c.lp.s) : ''}.` : ''}</p>`
+      : s ? `<p class="dstat">${c.min && c.min.p <= s.lo ? `<span class="good">Зараз найнижча ціна ${span}</span>` : `Найнижча ${span}: <b>${fmt(s.lo)}</b>`} · середня ${fmt(s.av)}</p>` : '';
     const dlg = $('#dlg');
     const hot = `<a class="btn hl" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.src === 'shop' ? 'Відкрити в магазині' : 'Відкрити на Hotline'}</a>`;
     const keep = dlg.open ? [dlg.scrollTop, (dlg.querySelector('.dbody') || {}).scrollTop || 0, (dlg.querySelector('.dfilt') || {}).scrollLeft || 0] : [0, 0, 0];
     dlg.innerHTML = `<div class="dtop"><h2 id="dlg-title" tabindex="-1">${esc(c.t)}</h2>${hot}<button class="xbtn" data-close="1" aria-label="Закрити" title="Закрити"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
-      <div class="dhead">${desc}${hot}${stat}${ctl}</div>
-      <div class="dbody"><div class="rows">${rows || '<p class="empty">За цими умовами магазинів немає.</p>'}</div></div>`;
+      <div class="dhead">${desc}${hot}${stat}${nost(c) && !c.o.length ? '' : ctl}</div>
+      <div class="dbody"><div class="rows">${rows || `<p class="empty">${nost(c) ? 'Зараз цього товару немає в наявності в жодному магазині.' : 'За цими умовами магазинів немає.'}</p>`}</div></div>`;
     if (!dlg.open) {
       lockPage(true);
       dlg.showModal();
@@ -328,7 +353,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-free],[data-list],[data-clear],[data-more]');
+    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-free],[data-instock],[data-list],[data-clear],[data-more]');
     if (!t) {
       if (e.target === $('#dlg')) { $('#dlg').close(); return; }
       // уся картка товару відкриває вікно магазинів, не лише фото й кнопка (якщо людина не виділяє текст)
@@ -341,6 +366,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     else if (t.dataset.close) $('#dlg').close();
     else if (t.dataset.clear) { st.q = ''; $('#q').value = ''; grid(); $('#q').focus(); }
     else if (t.hasAttribute('data-free')) { st.free = !st.free; openCard(st.open, '[data-free]'); }
+    else if (t.hasAttribute('data-instock')) { st.inStock = !st.inStock; bars(); grid(); }
     else if (t.hasAttribute('data-bank')) { const inDlg = !!t.closest('#dlg'), open = st.open; st.bank = t.dataset.bank; st.open = ''; bars(); grid(); if (inDlg) openCard(open, `[data-bank="${t.dataset.bank}"]`); }
     else if (t.dataset.list) { e.preventDefault(); st.list = t.dataset.list; history.replaceState(history.state, '', '?l=' + encodeURIComponent(st.list)); bars(); grid(); }
   });
