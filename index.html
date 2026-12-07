@@ -91,14 +91,20 @@ html.lock{overflow-y:scroll}
 .dhead{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 32px 16px;border-bottom:1px solid var(--line)}
 .dhead .hl{display:none}
 .ddesc{flex:1 1 100%;font-size:14px;line-height:20px}
+.ddesc p{margin:0;cursor:pointer}
+/* «Показати все»: сірий напис під описом, висота 32 px — зручно пальцем */
+.dmore{display:block;height:32px;margin:0 0 -6px;padding:0;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dmore[hidden]{display:none}
+.dfree{flex:none;display:flex;align-items:center}
+.chip.plus{display:inline-flex;align-items:center;gap:6px;border-style:dashed}
 .dstat{flex:1 1 100%;font-size:13px;line-height:18px;color:var(--mut)}
 .dstat b{color:var(--ink);font-weight:700}
 .dstat .good{color:var(--green-fg);font-weight:700}
-.dctl{flex:1 1 100%;display:flex;align-items:center;gap:12px;min-width:0}
-.dfilt{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
-.dfilt .chip{height:40px;padding:0 16px;border-radius:20px;flex:none}
-.dfilt .sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
-.dsort{flex:none;display:flex;align-items:center;gap:12px;min-width:0}
+/* керування у вікні: угорі банки, нижче «Безкоштовна доставка» зліва і сортування з лічильником справа */
+.dctl{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;min-width:0}
+.dfilt{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.dfilt .chip,.dfree .chip{height:40px;padding:0 16px;border-radius:20px;flex:none}
+.dsort{flex:none;display:flex;align-items:center;gap:12px;min-width:0;margin-left:auto}
 .dsort select{height:40px;min-width:0}
 .cnt{flex:none;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap}
 .dbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 32px 28px}
@@ -136,10 +142,8 @@ html.lock{overflow-y:scroll}
 .vrow .c.p>b{grid-column:2;grid-row:1;text-align:right}
 .vrow .c.p>small{grid-column:2;grid-row:2;text-align:right}
 .vrow .btn{grid-column:3;grid-row:1;width:100%}
-.dctl{flex-wrap:wrap}
-.dfilt{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.dfilt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .dfilt::-webkit-scrollbar{display:none}
-.dsort{flex:1 1 100%;justify-content:space-between}
 }
 @media (max-width:760px){
 .page{padding:16px 16px 40px;gap:14px}
@@ -167,13 +171,14 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 .dhead{padding:12px 16px;border-bottom:0}
 .dhead .hl{display:inline-flex;flex:1 1 100%}
 /* довгий опис на телефоні згорнуто до трьох рядків; дотик розгортає */
-.ddesc:not(.open){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ddesc:not(.open) p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .dbody{overflow:visible;padding:0 16px 20px}
-.dctl{flex-direction:column;align-items:stretch;gap:10px}
+.dctl{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
 .dfilt{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .dfilt::-webkit-scrollbar{display:none}
-.dfilt .chip{height:40px;padding:0 14px;border-radius:20px}
-.dsort{justify-content:space-between}
+.dfilt .chip,.dfree .chip{height:40px;padding:0 14px;border-radius:20px}
+.dfree{align-self:flex-start}
+.dsort{justify-content:space-between;margin-left:0}
 .dsort select{flex:0 1 auto;max-width:72%;text-overflow:ellipsis}
 /* рядок магазину: назва й ціна в першому рядку, далі відгуки, оплата частинами й доставка на всю ширину */
 .vrow{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:start;padding:14px 16px}
@@ -239,7 +244,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   const NS_TEXT = { out: 'Немає в наявності', gone: 'Товар зник із сайту' };
   // Відбиток цієї версії сторінки (вписує трекер під час публікації). У даних лежить відбиток найсвіжішої: якщо вони різні,
   // телефон показує стару сторінку зі свого кешу, і її треба перезавантажити.
-  const VV = '38506:18z88ic';
+  const VV = '40895:ebjfen';
   const phone = matchMedia('(max-width:760px)');
   const hint = () => (phone.matches ? 'Пошук' : 'Пошук товару');
   // найвужчі телефони (320–374 px): у сортуванні короткі назви, інакше видно лише «Спершу …»
@@ -341,6 +346,15 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     }
   }
 
+  // «Показати все» під описом — лише коли опис справді обрізано (або вже розгорнуто — тоді «Згорнути»)
+  function moreBtn() {
+    const w = document.querySelector('#dlg .ddesc');
+    if (!w) return;
+    const p = w.querySelector('p'), b = w.querySelector('.dmore');
+    b.textContent = st.more ? 'Згорнути' : 'Показати все';
+    b.hidden = !st.more && p.scrollHeight <= p.clientHeight + 1;
+  }
+
   function openCard(id, focus) {
     const c = st.data.cards.find((x) => x.id === id);
     if (!c) return;
@@ -356,26 +370,37 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     const offers = c.o.filter((o) => (!st.bank || o.b[st.bank]) && (!st.free || o.free)).sort((a, b) => (by[st.dsort] || by.price)(a, b) || total(a) - total(b));
     // спершу 10 магазинів за вибраним сортуванням, решта — за кнопкою «Показати всі»
     const FIRST = 10;
+    const allBanks = [...st.data.banks, ...(st.data.ob || [])];
     const cut = !st.all && offers.length > FIRST + 2;
     const rows = (cut ? offers.slice(0, FIRST) : offers).map((o) => {
       const b = st.bank ? o.b[st.bank] : null;
-      const mine = Object.keys(o.b).map((k) => (st.data.banks.find((x) => x.id === k) || { name: k }).name);
+      // назви банків: спершу твої, потім інші; довгий перелік — «+ ще N»
+      const names = allBanks.filter((x) => o.b[x.id]).map((x) => x.name);
+      const mine = names.length > 3 ? [...names.slice(0, 2), `ще ${names.length - 2}`] : names;
+      // звідки пропозиція (з Hotline, з E-Katalog, з Prom…) і відгуки — одним рядком під назвою магазину
+      const info = [o.sr ? 'з ' + o.sr : '', o.r].filter(Boolean).join(' · ');
       // для планшета: оплата частинами, доставка й місто відправки одним рядком під назвою
       const payTxt = b ? b.t : mine.length ? mine.join(', ') : (o.u || o.r === 'з E-Katalog' ? 'оплату частинами уточнюй у магазині' : 'без оплати частинами');
       const tl = `<div class="tl">${esc(payTxt)} · <span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span>${o.fr ? ' · ' + esc(o.fr) : ''}</div>`;
-      return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}</span><small>${esc(o.r)}</small></div>
+      return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}</span><small>${esc(info)}</small></div>
         <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : `<small>${o.u || o.r === 'з E-Katalog' ? 'Оплату частинами уточнюй у магазині' : 'Без оплати частинами'}</small>`)}</div>
         <div class="c"><span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span><small>${esc(o.fr)}</small></div>
         <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
         <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a>${tl}</div>`;
     }).join('') + (cut ? `<button class="btn showall" data-all="1">Показати всі ${offers.length} ${plural(offers.length, ['магазин', 'магазини', 'магазинів'])}</button>` : '');
     const shops = (n) => `${n} ${plural(n, ['магазин', 'магазини', 'магазинів'])}`;
-    const filt = `<div class="dfilt">${st.data.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${st.data.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">${esc(b.name)}</button>`).join('')}<span class="sep"></span>` : ''}<button class="chip" data-free="1" aria-pressed="${st.free}">Безкоштовна доставка</button></div>`;
+    // банки: твої одразу, інші (ПриватБанк, А-Банк…) — за кнопкою «+ Інші банки», якщо вони є в магазинах цього товару
+    const others = (st.data.ob || []).filter((b) => c.o.some((o) => o.b[b.id]));
+    const more = st.ob || others.some((b) => b.id === st.bank);
+    const bankChip = (b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">${esc(b.name)}</button>`;
+    const filt = st.data.banks.length || others.length ? `<div class="dfilt"><button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${st.data.banks.map(bankChip).join('')}${more ? others.map(bankChip).join('') : others.length ? `<button class="chip plus" data-ob="1"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Інші банки</button>` : ''}</div>` : '';
+    const freeChip = `<button class="chip" data-free="1" aria-pressed="${st.free}">Безкоштовна доставка</button>`;
     // на найвужчих телефонах короткі назви, щоб вибране сортування читалося повністю
     const sorts = narrow.matches ? [['price', 'Дешевші'], ['rate', 'Кращі відгуки'], ['revs', 'Більше відгуків'], ['name', 'За назвою']]
       : [['price', 'Спершу дешевші'], ['rate', 'Спершу з кращими відгуками'], ['revs', 'Спершу де більше відгуків'], ['name', 'За назвою магазину']];
-    const ctl = `<div class="dctl">${filt}<div class="dsort"><label class="sr" for="dsort">Сортування магазинів</label><select id="dsort">${sorts.map(([v, n]) => `<option value="${v}"${st.dsort === v ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="cnt">${offers.length === c.o.length ? shops(c.o.length) : offers.length + ' з ' + shops(c.o.length)}</span></div></div>`;
-    const desc = c.d ? `<p class="ddesc${st.more ? ' open' : ''}" data-more="1">${esc(c.d)}</p>` : '';
+    const ctl = `<div class="dctl">${filt}<div class="dfree">${freeChip}</div><div class="dsort"><label class="sr" for="dsort">Сортування магазинів</label><select id="dsort">${sorts.map(([v, n]) => `<option value="${v}"${st.dsort === v ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="cnt">${offers.length === c.o.length ? shops(c.o.length) : offers.length + ' з ' + shops(c.o.length)}</span></div></div>`;
+    // опис на телефоні згорнутий до трьох рядків; сірий напис «Показати все» видно, лише коли текст справді обрізано
+    const desc = c.d ? `<div class="ddesc${st.more ? ' open' : ''}"><p data-more="1">${esc(c.d)}</p><button class="dmore" data-more="1" hidden>${st.more ? 'Згорнути' : 'Показати все'}</button></div>` : '';
     // Чи зараз добрий момент: найнижча й середня ціна за останній місяць (або за час, поки товар відстежується)
     const s = c.st;
     const span = s ? (s.d >= 30 ? 'за 30 днів' : `за ${s.d} ${plural(s.d, ['день', 'дні', 'днів'])} спостереження`) : '';
@@ -398,15 +423,16 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       // список перемальовано (фільтр, сортування або свіжі дані) — лишаємось на тому ж місці
       dlg.scrollTop = keep[0];
       dlg.querySelector('.dbody').scrollTop = keep[1];
-      dlg.querySelector('.dfilt').scrollLeft = keep[2];
+      if (dlg.querySelector('.dfilt')) dlg.querySelector('.dfilt').scrollLeft = keep[2];
     }
     fades();
+    moreBtn();
     const again = focus && dlg.querySelector(focus);
     if (again) again.focus();
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-free],[data-instock],[data-all],[data-list],[data-clear],[data-more]');
+    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-free],[data-instock],[data-all],[data-ob],[data-list],[data-clear],[data-more]');
     if (!t) {
       if (e.target === $('#dlg')) { $('#dlg').close(); return; }
       // уся картка товару відкриває вікно магазинів, не лише фото й кнопка (якщо людина не виділяє текст)
@@ -415,12 +441,13 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       return;
     }
     if (t.dataset.open) openCard(t.dataset.open);
-    else if (t.dataset.more) { st.more = !st.more; t.classList.toggle('open', st.more); }
+    else if (t.dataset.more) { st.more = !st.more; const w = t.closest('.ddesc'); w.classList.toggle('open', st.more); moreBtn(); }
     else if (t.dataset.close) $('#dlg').close();
     else if (t.dataset.clear) { st.q = ''; $('#q').value = ''; grid(); $('#q').focus(); }
     else if (t.hasAttribute('data-free')) { st.free = !st.free; openCard(st.open, '[data-free]'); }
     else if (t.hasAttribute('data-instock')) { st.inStock = !st.inStock; bars(); grid(); }
     else if (t.hasAttribute('data-all')) { st.all = true; openCard(st.open); }
+    else if (t.hasAttribute('data-ob')) { st.ob = true; openCard(st.open); }
     else if (t.hasAttribute('data-bank')) { const inDlg = !!t.closest('#dlg'), open = st.open; st.bank = t.dataset.bank; st.open = ''; bars(); grid(); if (inDlg) openCard(open, `[data-bank="${t.dataset.bank}"]`); }
     else if (t.dataset.list) { e.preventDefault(); st.list = t.dataset.list; history.replaceState(history.state, '', '?l=' + encodeURIComponent(st.list)); bars(); grid(); }
   });
@@ -433,11 +460,11 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   document.addEventListener('scroll', (e) => { const c = e.target.classList; if (c && (c.contains('chips') || c.contains('dfilt'))) fades(); }, true);
   window.addEventListener('resize', fades);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fades);
-  const onPhone = () => { const q = $('#q'); if (q) q.placeholder = hint(); sortNames(); fades(); };
+  const onPhone = () => { const q = $('#q'); if (q) q.placeholder = hint(); sortNames(); fades(); moreBtn(); };
   if (phone.addEventListener) { phone.addEventListener('change', onPhone); narrow.addEventListener('change', onPhone); } else { phone.addListener(onPhone); narrow.addListener(onPhone); }
   document.addEventListener('input', (e) => { if (e.target.id === 'q') { st.q = e.target.value; grid(); } });
   $('#dlg').addEventListener('close', () => {
-    st.open = ''; st.free = false; st.more = false; st.all = false;
+    st.open = ''; st.free = false; st.more = false; st.all = false; st.ob = false;
     lockPage(false);
     if (history.state && history.state.card) history.back();
   });
