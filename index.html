@@ -12,10 +12,12 @@
 <meta property="og:image" content="https://spillbert-videoedit.github.io/pricetracker/icon.png">
 <meta property="og:url" content="https://spillbert-videoedit.github.io/pricetracker/">
 <link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* шрифт лежить поруч зі сторінкою: не чекаємо Google Fonts на повільному мобільному інтернеті і не віддаємо йому відвідувачів */
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-cyrillic-ext.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--ink:#14161A;--mut:#5B6270;--line:#E3E5EA;--bd:#C9CDD6;--well:#F1F2F4;--soft:#F4F5F7;--blue:#1D4ED8;--blue-bg:#EAF0FF;--blue-fg:#1D3FAE;--green-fg:#0B5C30;--red-fg:#9B1C1C}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -111,21 +113,48 @@ html.lock{overflow-y:scroll}
 .vrow .p b{font-size:17px}
 .vrow .free{color:var(--green-fg);font-weight:700}
 .tag{display:inline-block;height:22px;padding:0 9px;margin-left:8px;border-radius:11px;background:#FFD84D;color:#3D2F00;font-size:11px;line-height:20px;font-weight:800;vertical-align:middle}
+.stale{padding:12px 16px;border-radius:16px;background:#FFF1E0;color:#7A3A00;font-size:14px;line-height:20px;font-weight:600}
+.stale b{font-weight:800}
+.showall{width:100%;margin-top:4px}
+.vrow .tl{display:none}
 .empty{padding:40px 24px;border-radius:24px;background:var(--soft);text-align:center;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:16px}
+/* на дотиковому екрані (iPad теж) шрифт полів 16 px: Safari тоді не збільшує сторінку, коли тицяєш у пошук */
+@media (pointer:coarse){.search input,select{font-size:16px}}
+/* планшет у портреті й вузьке вікно: рядок магазину на два поверхи — угорі магазин, ціна й кнопка, нижче відгуки,
+   оплата частинами й доставка одним рядком; фільтри — один рядок, сортування з лічильником під ними */
+@media (min-width:761px) and (max-width:1100px){
+.vrow{grid-template-columns:minmax(0,1fr) auto 128px;grid-template-rows:auto auto auto;column-gap:16px;row-gap:2px;align-items:center;padding:12px 16px}
+.vrow .c:first-child{display:contents}
+.vrow .c:first-child>span{grid-column:1;grid-row:1;min-width:0}
+.vrow .c:first-child>small{grid-column:1;grid-row:2}
+.vrow .c:first-child>small:empty,.vrow .c.p>small:empty{display:none}
+.vrow .c:nth-child(2),.vrow .c:nth-child(3){display:none}
+.vrow .tl{display:block;grid-column:1/-1;grid-row:3;margin-top:2px;font-size:13px;line-height:18px;color:var(--mut);overflow-wrap:anywhere}
+.vrow .tl .free{color:var(--green-fg);font-weight:700}
+/* магазин, ціна й кнопка — на одній осі в першому рядку; «готівкою …» під ціною */
+.vrow .c.p{display:contents}
+.vrow .c.p>b{grid-column:2;grid-row:1;text-align:right}
+.vrow .c.p>small{grid-column:2;grid-row:2;text-align:right}
+.vrow .btn{grid-column:3;grid-row:1;width:100%}
+.dctl{flex-wrap:wrap}
+.dfilt{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.dfilt::-webkit-scrollbar{display:none}
+.dsort{flex:1 1 100%;justify-content:space-between}
+}
 @media (max-width:760px){
 .page{padding:16px 16px 40px;gap:14px}
 /* на телефоні списки й банки — один рядок, що гортається вбік, а не стовпчик на пів екрана */
 .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none;gap:8px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;font-size:13px}
+.chip{flex:none;height:44px;padding:0 15px;border-radius:22px;font-size:13px}
 /* якщо рядок кнопок не вліз, край, за яким є ще кнопки, м'яко згасає (клас ставить скрипт) */
 .more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
 .more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent)}
 .more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
 #vl{flex:1 1 100%}
-.tools{margin-left:0;flex:1 1 100%;flex-wrap:nowrap}
-.search{flex:1 1 40%;width:auto;min-width:0}
-.tools select{flex:0 1 auto;max-width:60%;min-width:0;text-overflow:ellipsis}
+.tools{margin-left:0;flex:1 1 100%;flex-wrap:nowrap;min-width:0}
+.search{flex:1 1 0;width:auto;min-width:0}
+.tools select{flex:0 1 auto;width:auto;max-width:55%;min-width:0;text-overflow:ellipsis}
 /* 16 px: iPhone не збільшує сторінку, коли тицяєш у поле */
 .search input,select{font-size:16px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
@@ -143,7 +172,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 .dctl{flex-direction:column;align-items:stretch;gap:10px}
 .dfilt{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .dfilt::-webkit-scrollbar{display:none}
-.dfilt .chip{height:36px;padding:0 14px;border-radius:18px}
+.dfilt .chip{height:40px;padding:0 14px;border-radius:20px}
 .dsort{justify-content:space-between}
 .dsort select{flex:0 1 auto;max-width:72%;text-overflow:ellipsis}
 /* рядок магазину: назва й ціна в першому рядку, далі відгуки, оплата частинами й доставка на всю ширину */
@@ -169,6 +198,8 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 /* вузький телефон: товари списком — фото ліворуч, назва й ціна праворуч, на екрані вміщується кілька товарів */
 @media (max-width:480px){
 .grid{grid-template-columns:minmax(0,1fr);gap:0}
+/* найвужчі телефони (320 px): сортування коротше, щоб рядок не виходив за екран */
+.tools select{max-width:46%;padding-right:34px;background-position:right 10px center}
 .vcard{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
 .vcard:first-child{border-top:0;padding-top:0}
 .vcard .well{grid-column:1;grid-row:1/span 5;aspect-ratio:1/1;border-radius:16px}
@@ -183,6 +214,11 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 .vsub{min-height:0}
 .vsub:empty{display:none}
 .vcard>.btn{justify-self:start;height:40px;margin-top:8px;padding:0 14px;font-size:13px}
+}
+/* 320–374 px: кнопка «Де купити · N магазинів» не вміщується поруч із фото — на всю ширину картки під ним */
+@media (max-width:374px){
+.tools select{max-width:calc(100% - 130px)}
+.vcard>.btn{grid-column:1/-1;justify-self:stretch;margin-top:12px}
 }
 </style>
 </head>
@@ -203,9 +239,13 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   const NS_TEXT = { out: 'Немає в наявності', gone: 'Товар зник із сайту' };
   // Відбиток цієї версії сторінки (вписує трекер під час публікації). У даних лежить відбиток найсвіжішої: якщо вони різні,
   // телефон показує стару сторінку зі свого кешу, і її треба перезавантажити.
-  const VV = '33272:qpsi0c';
+  const VV = '38506:18z88ic';
   const phone = matchMedia('(max-width:760px)');
   const hint = () => (phone.matches ? 'Пошук' : 'Пошук товару');
+  // найвужчі телефони (320–374 px): у сортуванні короткі назви, інакше видно лише «Спершу …»
+  const narrow = matchMedia('(max-width:374px)');
+  const SORT = { new: ['Спершу нові', 'Нові'], price: ['Спершу дешевші', 'Дешевші'], trend: ['Спершу ті, що подешевшали', 'Подешевшали'], name: ['За назвою', 'За назвою'] };
+  const sortNames = () => { for (const o of document.querySelectorAll('#sort option')) o.textContent = SORT[o.value][narrow.matches ? 1 : 0]; };
   // [відсоток добрих відгуків, скільки відгуків]; у старих даних чисел немає — беремо їх із тексту
   const reviews = (o) => { if (o.rv) return o.rv; const p = /(\d+)\s*%/.exec(o.r || ''), n = /усього\s+([\d\s]+)/.exec(o.r || ''); return [p ? Number(p[1]) : -1, n ? Number(n[1].replace(/\D/g, '')) : 0]; };
   const price = (c) => (st.bank ? (c.b[st.bank] ? c.b[st.bank].p : Infinity) : (c.min ? c.min.p : Infinity));
@@ -214,10 +254,10 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 
   // Каркас малюється один раз: поле пошуку не перестворюється, тому не губить курсор під час набору.
   function shell() {
-    $('#app').innerHTML = `<header class="head"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><div><h1 id="vh"></h1><p id="vt"></p></div></header>
+    $('#app').innerHTML = `<header class="head"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><div><h1 id="vh"></h1><p id="vt"></p></div></header><div id="vs"></div>
       <div class="bar"><nav class="chips" id="vl" aria-label="Списки"></nav>
         <div class="tools"><div class="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><label class="sr" for="q">Пошук серед товарів</label><input id="q" type="search" placeholder="${hint()}" autocomplete="off" enterkeyhint="search"></div>
-        <label class="sr" for="sort">Сортування</label><select id="sort"><option value="new">Спершу нові</option><option value="price">Спершу дешевші</option><option value="trend">Спершу ті, що подешевшали</option><option value="name">За назвою</option></select></div></div>
+        <label class="sr" for="sort">Сортування</label><select id="sort">${Object.keys(SORT).map((k) => `<option value="${k}">${SORT[k][narrow.matches ? 1 : 0]}</option>`).join('')}</select></div></div>
       <div class="chips" id="vb"></div>
       <div id="vg"></div>
       <p class="note">Сторінка лише для перегляду, оновлюється сама. Ціни й умови можуть змінитись: перед покупкою перевір їх на сайті магазину.</p>`;
@@ -241,6 +281,9 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     document.title = cur.name + ' — список цін';
     $('#vh').textContent = cur.name;
     $('#vt').textContent = 'Ціни з ' + ['Hotline', ...['E-Katalog', 'Prom', 'Rozetka'].filter((s) => d.cards.some((c) => c.o.some((o) => String(o.r).startsWith('з ' + s))))].join(', ').replace(/, ([^,]+)$/, ' та $1') + ' · оновлено ' + when(d.at);
+    // ціни давно не оновлювались (комп'ютер із трекером вимкнений): помітно попереджаємо
+    const old = d.at && Date.now() - d.at > 24 * 3600 * 1000;
+    $('#vs').innerHTML = old ? `<p class="stale" role="status"><b>Ціни оновлено ${esc(when(d.at))}</b> — понад добу тому. Вони могли змінитися: перед покупкою перевір у магазині.</p>` : '';
     $('#vl').innerHTML = lists.length > 1 ? lists.map((l) => `<a class="chip tab" href="?l=${encodeURIComponent(l.id)}" data-list="${esc(l.id)}" ${l.id === st.list ? 'aria-current="page"' : ''}>${esc(l.id === 'all' ? 'Усі' : l.name)} · ${d.cards.filter((c) => inList(c, l.id)).length}</a>`).join('') : '';
     const outs = d.cards.filter((c) => inList(c, st.list) && nost(c)).length;
     if (!outs) st.inStock = false;
@@ -301,6 +344,8 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   function openCard(id, focus) {
     const c = st.data.cards.find((x) => x.id === id);
     if (!c) return;
+    // інший товар — знову спершу 10 магазинів
+    if (st.open !== id) st.all = false;
     st.open = id;
     const by = {
       price: (a, b) => total(a) - total(b),
@@ -309,18 +354,26 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       name: (a, b) => String(a.s).localeCompare(String(b.s), 'uk')
     };
     const offers = c.o.filter((o) => (!st.bank || o.b[st.bank]) && (!st.free || o.free)).sort((a, b) => (by[st.dsort] || by.price)(a, b) || total(a) - total(b));
-    const rows = offers.map((o) => {
+    // спершу 10 магазинів за вибраним сортуванням, решта — за кнопкою «Показати всі»
+    const FIRST = 10;
+    const cut = !st.all && offers.length > FIRST + 2;
+    const rows = (cut ? offers.slice(0, FIRST) : offers).map((o) => {
       const b = st.bank ? o.b[st.bank] : null;
       const mine = Object.keys(o.b).map((k) => (st.data.banks.find((x) => x.id === k) || { name: k }).name);
+      // для планшета: оплата частинами, доставка й місто відправки одним рядком під назвою
+      const payTxt = b ? b.t : mine.length ? mine.join(', ') : (o.u || o.r === 'з E-Katalog' ? 'оплату частинами уточнюй у магазині' : 'без оплати частинами');
+      const tl = `<div class="tl">${esc(payTxt)} · <span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span>${o.fr ? ' · ' + esc(o.fr) : ''}</div>`;
       return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}</span><small>${esc(o.r)}</small></div>
         <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : `<small>${o.u || o.r === 'з E-Katalog' ? 'Оплату частинами уточнюй у магазині' : 'Без оплати частинами'}</small>`)}</div>
         <div class="c"><span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span><small>${esc(o.fr)}</small></div>
         <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
-        <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a></div>`;
-    }).join('');
+        <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a>${tl}</div>`;
+    }).join('') + (cut ? `<button class="btn showall" data-all="1">Показати всі ${offers.length} ${plural(offers.length, ['магазин', 'магазини', 'магазинів'])}</button>` : '');
     const shops = (n) => `${n} ${plural(n, ['магазин', 'магазини', 'магазинів'])}`;
     const filt = `<div class="dfilt">${st.data.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${st.data.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">${esc(b.name)}</button>`).join('')}<span class="sep"></span>` : ''}<button class="chip" data-free="1" aria-pressed="${st.free}">Безкоштовна доставка</button></div>`;
-    const sorts = [['price', 'Спершу дешевші'], ['rate', 'Спершу з кращими відгуками'], ['revs', 'Спершу де більше відгуків'], ['name', 'За назвою магазину']];
+    // на найвужчих телефонах короткі назви, щоб вибране сортування читалося повністю
+    const sorts = narrow.matches ? [['price', 'Дешевші'], ['rate', 'Кращі відгуки'], ['revs', 'Більше відгуків'], ['name', 'За назвою']]
+      : [['price', 'Спершу дешевші'], ['rate', 'Спершу з кращими відгуками'], ['revs', 'Спершу де більше відгуків'], ['name', 'За назвою магазину']];
     const ctl = `<div class="dctl">${filt}<div class="dsort"><label class="sr" for="dsort">Сортування магазинів</label><select id="dsort">${sorts.map(([v, n]) => `<option value="${v}"${st.dsort === v ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="cnt">${offers.length === c.o.length ? shops(c.o.length) : offers.length + ' з ' + shops(c.o.length)}</span></div></div>`;
     const desc = c.d ? `<p class="ddesc${st.more ? ' open' : ''}" data-more="1">${esc(c.d)}</p>` : '';
     // Чи зараз добрий момент: найнижча й середня ціна за останній місяць (або за час, поки товар відстежується)
@@ -353,7 +406,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-free],[data-instock],[data-list],[data-clear],[data-more]');
+    const t = e.target.closest('[data-open],[data-close],[data-bank],[data-free],[data-instock],[data-all],[data-list],[data-clear],[data-more]');
     if (!t) {
       if (e.target === $('#dlg')) { $('#dlg').close(); return; }
       // уся картка товару відкриває вікно магазинів, не лише фото й кнопка (якщо людина не виділяє текст)
@@ -367,6 +420,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     else if (t.dataset.clear) { st.q = ''; $('#q').value = ''; grid(); $('#q').focus(); }
     else if (t.hasAttribute('data-free')) { st.free = !st.free; openCard(st.open, '[data-free]'); }
     else if (t.hasAttribute('data-instock')) { st.inStock = !st.inStock; bars(); grid(); }
+    else if (t.hasAttribute('data-all')) { st.all = true; openCard(st.open); }
     else if (t.hasAttribute('data-bank')) { const inDlg = !!t.closest('#dlg'), open = st.open; st.bank = t.dataset.bank; st.open = ''; bars(); grid(); if (inDlg) openCard(open, `[data-bank="${t.dataset.bank}"]`); }
     else if (t.dataset.list) { e.preventDefault(); st.list = t.dataset.list; history.replaceState(history.state, '', '?l=' + encodeURIComponent(st.list)); bars(); grid(); }
   });
@@ -379,11 +433,11 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   document.addEventListener('scroll', (e) => { const c = e.target.classList; if (c && (c.contains('chips') || c.contains('dfilt'))) fades(); }, true);
   window.addEventListener('resize', fades);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fades);
-  const onPhone = () => { const q = $('#q'); if (q) q.placeholder = hint(); fades(); };
-  if (phone.addEventListener) phone.addEventListener('change', onPhone); else phone.addListener(onPhone);
+  const onPhone = () => { const q = $('#q'); if (q) q.placeholder = hint(); sortNames(); fades(); };
+  if (phone.addEventListener) { phone.addEventListener('change', onPhone); narrow.addEventListener('change', onPhone); } else { phone.addListener(onPhone); narrow.addListener(onPhone); }
   document.addEventListener('input', (e) => { if (e.target.id === 'q') { st.q = e.target.value; grid(); } });
   $('#dlg').addEventListener('close', () => {
-    st.open = ''; st.free = false; st.more = false;
+    st.open = ''; st.free = false; st.more = false; st.all = false;
     lockPage(false);
     if (history.state && history.state.card) history.back();
   });
@@ -399,6 +453,8 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       loaded = Date.now();
       if (text === raw) return;
       const d = JSON.parse(text);
+      // у даних порожні поля не пишуться (менший файл) — тут вони повертаються
+      for (const c of d.cards || []) { c.b = c.b || {}; c.o = c.o || []; for (const o of c.o) { o.b = o.b || {}; o.r = o.r || ''; o.dl = o.dl || ''; o.fr = o.fr || ''; o.md = o.md || ''; } }
       // Трекер уже опублікував новішу сторінку, а телефон показує стару зі свого кешу: перезавантажуємо, але не частіше ніж раз на 5 хв.
       if (d.vv && VV.charAt(0) !== '{' && d.vv !== VV && !$('#dlg').open) {
         try {
