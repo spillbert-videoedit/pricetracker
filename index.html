@@ -71,6 +71,7 @@ select{height:44px;padding:0 44px 0 14px;border-radius:14px;border:1px solid var
 .well{position:relative}
 .vcard.nostock .well img{opacity:.45;filter:grayscale(1)}
 .vcard.nostock h3,.vcard.nostock .vdesc{color:var(--mut)}
+.well .ntag{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px;line-height:16px;font-weight:800;font-style:normal}
 .well .nst{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);padding:5px 10px;border-radius:12px;background:#3A3F48;color:#fff;font-size:13px;line-height:16px;font-weight:800;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vprice s.lastp{font-size:22px;line-height:32px;font-weight:800;color:var(--mut);white-space:nowrap;text-decoration-thickness:2px}
 .vprice .nsw{font-weight:600}
@@ -208,6 +209,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 .vcard{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
 .vcard:first-child{border-top:0;padding-top:0}
 .vcard .well{grid-column:1;grid-row:1/span 5;aspect-ratio:1/1;border-radius:16px}
+.well .ntag{left:6px;bottom:6px;padding:3px 8px;border-radius:8px;font-size:11px;line-height:14px}
 .well .nst{left:6px;right:6px;top:6px;max-width:none;padding:4px 6px;border-radius:8px;font-size:11px;line-height:14px;white-space:normal;text-align:center}
 .vprice s.lastp{font-size:20px}
 .vcard h3,.vcard .vdesc,.vcard .vprice,.vcard .vsub,.vcard>.btn{grid-column:2}
@@ -244,7 +246,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   const NS_TEXT = { out: 'Немає в наявності', gone: 'Товар зник із сайту' };
   // Відбиток цієї версії сторінки (вписує трекер під час публікації). У даних лежить відбиток найсвіжішої: якщо вони різні,
   // телефон показує стару сторінку зі свого кешу, і її треба перезавантажити.
-  const VV = '40895:ebjfen';
+  const VV = '41958:1oeh8p7';
   const phone = matchMedia('(max-width:760px)');
   const hint = () => (phone.matches ? 'Пошук' : 'Пошук товару');
   // найвужчі телефони (320–374 px): у сортуванні короткі назви, інакше видно лише «Спершу …»
@@ -316,13 +318,20 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       const sub = out ? `<p class="vsub">${c.nd ? 'з ' + esc(day(c.nd)) : ''}${c.lp ? ` · остання ціна${c.lp.s ? ' у ' + esc(c.lp.s) : ''}` : ''}</p>`
         : v ? `<p class="vsub">${esc(v.t)}</p>` : c.ns === 'order' ? '<p class="vsub"><span class="tag pre">під замовлення</span></p>'
         : tr < 0 ? `<p class="vsub down">Ціна впала на ${fmt(-tr)}</p>` : tr > 0 ? `<p class="vsub up">Ціна зросла на ${fmt(tr)}</p>` : '<p class="vsub"></p>';
+      // нотатка з Instagram чи Telegram: ціна з поста вручну, «ціна в дірект»; без магазинів — кнопка «Відкрити пост»
+      const nt = c.src === 'note' && c.nt ? c.nt : null;
+      const shops = nt ? c.o.filter((o) => !o.n).length : c.o.length;
       const priceRow = out ? `<div class="vprice">${c.lp ? `<s class="lastp">${fmt(c.lp.p)}</s>` : ''}<span class="nsw">${esc(NS_TEXT[c.ns].toLowerCase())}</span></div>`
+        : nt && !c.min ? `<div class="vprice"><b>—</b><span>${nt.dm ? 'ціна в дірект' : 'ціну не вказано'}</span></div>`
+        : nt && c.min && c.min.x === 'note' && !v ? `<div class="vprice"><b>${fmt(c.min.p)}</b><span>вказано вручну${nt.a ? ' ' + esc(day(nt.a)) : ''}</span></div>`
         : `<div class="vprice"><b>${p === Infinity ? '—' : fmt(p)}</b><span>${v ? 'у ' + esc(v.s) : c.min ? 'у ' + esc(c.min.s) : 'немає пропозицій'}</span></div>`;
-      return `<article class="vcard${out ? ' nostock' : ''}" data-id="${esc(c.id)}"><button class="well vopen" data-open="${esc(c.id)}" aria-label="${out ? esc(NS_TEXT[c.ns]) + ': ' : 'Де купити: '}${esc(c.t)}">${c.img ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span>без фото</span>'}${out ? `<i class="nst">${esc(NS_TEXT[c.ns])}</i>` : ''}</button>
+      const action = nt && !shops ? `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити пост</a>`
+        : `<button class="btn" data-open="${esc(c.id)}">${out ? 'Детальніше' : `Де купити · ${c.o.length} ${plural(c.o.length, ['магазин', 'магазини', 'магазинів'])}`}</button>`;
+      return `<article class="vcard${out ? ' nostock' : ''}" data-id="${esc(c.id)}"><button class="well vopen" data-open="${esc(c.id)}" aria-label="${out ? esc(NS_TEXT[c.ns]) + ': ' : 'Де купити: '}${esc(c.t)}">${c.img ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span>без фото</span>'}${out ? `<i class="nst">${esc(NS_TEXT[c.ns])}</i>` : nt && nt.n ? `<i class="ntag">${esc(nt.n)}</i>` : ''}</button>
         <h3>${esc(c.t)}</h3>${wd ? `<p class="vdesc">${esc(c.d || '')}</p>` : ''}
         ${priceRow}
         ${sub}
-        <button class="btn" data-open="${esc(c.id)}">${out ? 'Детальніше' : `Де купити · ${c.o.length} ${plural(c.o.length, ['магазин', 'магазини', 'магазинів'])}`}</button></article>`;
+        ${action}</article>`;
     }).join('');
     $('#vg').innerHTML = html ? `<div class="grid${wd ? ' wd' : ''}">${html}</div>`
       : q ? `<div class="empty"><span>Нічого не знайдено за запитом «${esc(st.q.trim())}».</span><button class="btn" data-clear="1">Показати все</button></div>`
@@ -407,7 +416,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     const stat = nost(c) ? `<p class="dstat"><span class="nsl">${esc(NS_TEXT[c.ns])}${c.nd ? ' з ' + esc(day(c.nd).replace(/\.$/, '')) : ''}.</span>${c.lp ? ` Остання ціна <b>${fmt(c.lp.p)}</b>${c.lp.s ? ' у ' + esc(c.lp.s) : ''}.` : ''}</p>`
       : s ? `<p class="dstat">${c.min && c.min.p <= s.lo ? `<span class="good">Зараз найнижча ціна ${span}</span>` : `Найнижча ${span}: <b>${fmt(s.lo)}</b>`} · середня ${fmt(s.av)}</p>` : '';
     const dlg = $('#dlg');
-    const hot = `<a class="btn hl" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.src === 'shop' ? 'Відкрити в магазині' : 'Відкрити на Hotline'}</a>`;
+    const hot = `<a class="btn hl" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.src === 'note' ? 'Відкрити пост' : c.src === 'shop' ? 'Відкрити в магазині' : 'Відкрити на Hotline'}</a>`;
     const keep = dlg.open ? [dlg.scrollTop, (dlg.querySelector('.dbody') || {}).scrollTop || 0, (dlg.querySelector('.dfilt') || {}).scrollLeft || 0] : [0, 0, 0];
     dlg.innerHTML = `<div class="dtop"><h2 id="dlg-title" tabindex="-1">${esc(c.t)}</h2>${hot}<button class="xbtn" data-close="1" aria-label="Закрити" title="Закрити"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
       <div class="dhead">${desc}${hot}${stat}${nost(c) && !c.o.length ? '' : ctl}</div>
