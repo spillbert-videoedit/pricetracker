@@ -7,9 +7,12 @@
 <title>Список цін</title>
 <meta name="description" content="Товари з цінами з Hotline: де дешевше купити, оплата частинами, доставка.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Список цін">
-<meta property="og:description" content="Товари з цінами з Hotline: де дешевше купити, оплата частинами, доставка.">
-<meta property="og:image" content="https://spillbert-videoedit.github.io/pricetracker/icon.png">
+<meta property="og:title" content="Список цін — 19 товарів">
+<meta property="og:description" content="Ціни з Hotline, E-Katalog і магазинів України: де дешевше, оплата частинами, доставка.">
+<meta property="og:image" content="https://spillbert-videoedit.github.io/pricetracker/og.jpg?v=19tcsj5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://spillbert-videoedit.github.io/pricetracker/">
 <link rel="icon" href="icon.png">
 <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -253,7 +256,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   const NS_TEXT = { out: 'Немає в наявності', gone: 'Товар зник із сайту' };
   // Відбиток цієї версії сторінки (вписує трекер під час публікації). У даних лежить відбиток найсвіжішої: якщо вони різні,
   // телефон показує стару сторінку зі свого кешу, і її треба перезавантажити.
-  const VV = '43142:ndz6x6';
+  const VV = '43634:ah4riy';
   const phone = matchMedia('(max-width:760px)');
   const hint = () => (phone.matches ? 'Пошук' : 'Пошук товару');
   // найвужчі телефони (320–374 px): у сортуванні короткі назви, інакше видно лише «Спершу …»
@@ -401,7 +404,9 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       // для планшета: оплата частинами, доставка й місто відправки одним рядком під назвою
       const payTxt = b ? b.t : mine.length ? mine.join(', ') : (o.u || o.r === 'з E-Katalog' ? 'оплату частинами уточнюй у магазині' : 'без оплати частинами');
       const tl = `<div class="tl">${esc(payTxt)} · <span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span>${o.fr ? ' · ' + esc(o.fr) : ''}</div>`;
-      return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}</span><small>${esc(info)}</small></div>
+      // магазин без https: дані, які там вводять, не захищені — попереджаємо
+      const plain = /^http:\/\//i.test(o.go || '') && !/^http:\/\/(localhost|127\.0\.0\.1)([:/]|$)/i.test(o.go || '');
+      return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}${plain ? '<span class="tag nohttps" title="Сайт без захищеного з’єднання: не вводь там дані картки">без https</span>' : ''}</span><small>${esc(info)}</small></div>
         <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : `<small>${o.u || o.r === 'з E-Katalog' ? 'Оплату частинами уточнюй у магазині' : 'Без оплати частинами'}</small>`)}</div>
         <div class="c"><span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span><small>${esc(o.fr)}</small></div>
         <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
