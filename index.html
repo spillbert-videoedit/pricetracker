@@ -213,27 +213,68 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 .grid{grid-template-columns:minmax(0,1fr);gap:0}
 /* найвужчі телефони (320 px): сортування коротше, щоб рядок не виходив за екран */
 .tools select{max-width:46%;padding-right:34px;background-position:right 10px center}
-.vcard{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
-.vcard:first-child{border-top:0;padding-top:0}
-.vcard .well{grid-column:1;grid-row:1/span 5;aspect-ratio:1/1;border-radius:16px}
-.well .ltr{font-size:52px}
-.well .ntag{left:6px;bottom:6px;padding:3px 8px;border-radius:8px;font-size:11px;line-height:14px}
-.well .nst{left:6px;right:6px;top:6px;max-width:none;padding:4px 6px;border-radius:8px;font-size:11px;line-height:14px;white-space:normal;text-align:center}
-.vprice s.lastp{font-size:20px}
-.vcard h3,.vcard .vdesc,.vcard .vprice,.vcard .vsub,.vcard>.btn{grid-column:2}
-.vcard h3{min-height:0;font-size:15px;line-height:20px}
-.grid.wd .vdesc{min-height:0;margin-top:2px}
-.vdesc:empty{display:none}
-.vprice{flex-wrap:wrap;column-gap:8px;row-gap:0;margin-top:4px}
-.vprice b{font-size:20px;line-height:26px}
-.vsub{min-height:0}
-.vsub:empty{display:none}
-.vcard>.btn{justify-self:start;height:40px;margin-top:8px;padding:0 14px;font-size:13px}
 }
-/* 320–374 px: кнопка «Де купити · N магазинів» не вміщується поруч із фото — на всю ширину картки під ним */
-@media (max-width:374px){
-.tools select{max-width:calc(100% - 130px)}
-.vcard>.btn{grid-column:1/-1;justify-self:stretch;margin-top:12px}
+/* Спільний вигляд із картками трекера. */
+:root{--blue:#2455ed;--bd:#d5dbe6;--ink:#141820;--mut:#535e73;--line:#e0e5ed}
+body{background:#f5f7fb}
+.page{max-width:1664px;padding:0 clamp(16px,2.8vw,48px) 48px;gap:18px}
+.head{min-height:72px;padding:10px 0;border-bottom:1px solid var(--line);background:white;box-shadow:0 0 0 100vmax white;clip-path:inset(0 -100vmax);gap:14px}
+.head>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px}
+.head h1{font-size:24px;letter-spacing:-.8px}
+.head p:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#18aa65;margin:0 8px 1px 0}
+.head:has(+ #vs:not(:empty)) p:before{background:#e6992b}
+.logo{width:42px;height:42px;background:var(--blue);border-radius:12px}
+#vs:empty,#vb:empty,#vl:empty{display:none}
+#vl{gap:4px;border-bottom:1px solid var(--line);margin-top:-12px}
+#vl .tab{height:50px;background:none;border:0;border-radius:0;font-size:15px;padding:0 10px;gap:7px}
+#vl .tab[aria-current]{box-shadow:inset 0 -3px var(--blue);color:var(--blue);font-weight:800}
+#vl small{font-size:12px;color:var(--mut);background:#e8ecf3;padding:1px 6px;border-radius:6px;line-height:17px}
+#vl [aria-current] small{color:var(--blue);background:#e1e9ff}
+.bar,.tools,.search,#vg{min-width:0}
+.tools{flex:1 1 470px;flex-wrap:nowrap;margin:0}
+.search{flex:1 1 auto;width:auto;min-width:130px}
+.search,select,.chip,.btn{border-radius:10px}
+.chip[aria-pressed=true],.btn.dark{background:var(--blue);border-color:var(--blue);color:#fff}
+.bar .chip{padding:0 14px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+.vcard{display:flex;gap:8px;background:#fff;border:1px solid #dce2ed;border-radius:18px;padding:12px 16px 16px}
+.vcard:hover{border-color:#bcc8de;box-shadow:0 4px 16px #263f6c0a}
+.vcard .well{height:clamp(148px,11.8vw,190px);aspect-ratio:auto;border:0;border-radius:10px;padding:3px 6px}
+.well img{height:100%;width:100%;object-fit:contain}
+.well .weekly{position:absolute;top:2px;left:0;font:800 13px/28px Manrope,sans-serif;border-radius:9px;background:#dcf9df;color:#096a29;padding:0 10px}
+.vcard h3{font-size:17px;font-weight:800;letter-spacing:-.25px;overflow-wrap:anywhere}
+.grid.wd .vdesc{font-size:14px;line-height:19px;min-height:38px;overflow-wrap:anywhere}
+.vprice{flex-wrap:wrap;gap:3px 9px}
+.vprice b{font-size:clamp(23px,1.95vw,27px);letter-spacing:-.65px}
+.vprice .seller{flex:1 0 100%;width:0;font-size:14px;line-height:20px;color:#49556b}
+.vprice .change{font-weight:800;font-size:13px;line-height:25px;padding:0 7px;border-radius:8px}
+.change.up{color:var(--red-fg);background:#fff0ef}
+.change.down{color:var(--green-fg);background:#e6f9eb}
+.plans{margin-top:auto;padding:10px 0 4px;border-top:1px solid var(--line);display:grid;gap:10px}
+.caption{font-size:12px;font-weight:700;color:var(--mut)}
+.plan{display:grid;grid-template-columns:23px minmax(0,1fr) auto;align-items:center;gap:9px;font-size:14px;line-height:18px}
+.plan i{background:#334155;font:800 15px/23px Manrope,sans-serif;text-align:center;color:white;border-radius:6px}
+.plan i.mono{background:#101115}.plan i.sense{background:var(--blue)}.plan i.privat{background:#388210}
+.plan strong{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;overflow-wrap:anywhere}
+.plan small{font-size:11px;padding:0 6px;background:#eaf0fc;color:#314568;border-radius:6px}
+.plan span{display:block;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan b{font-size:15px}
+.vcard>.btn{color:var(--blue);background:#f5f8ff;border-color:#dbe5ff}
+.vcard:not(:has(.plans))>.btn{margin-top:auto}
+@media(hover:hover){#vl .tab:hover,.vcard>.btn:hover{background:#eaf0ff}.btn.dark:hover{background:#1740cc}}
+@media(max-width:1240px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:940px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .page{gap:14px;padding-inline:16px}.head{gap:9px;min-height:64px}.head h1{font-size:19px;line-height:23px}.head p{font-size:11px;line-height:16px}
+ .logo{width:36px;height:36px}.head>div{display:block}
+ #vl{margin-top:-6px;flex:auto}#vl .tab{font-size:14px;padding-inline:7px;height:45px}
+ .bar{display:grid;grid-template-columns:minmax(0,1fr)}.tools{gap:8px}.search{min-width:0}
+ .grid{gap:12px}.vcard{padding:10px 12px 12px}.bar .chips{max-width:calc(100% + 32px)}
+ .plan{gap:6px;font-size:13px}.plan b{font-size:14px}
+}
+@media(max-width:580px){
+ .grid{grid-template-columns:minmax(0,1fr)}.vcard .well{height:168px}.vcard h3,.grid.wd .vdesc{min-height:0}
+ .vdesc:empty{display:none}.vprice b{font-size:25px}.tools select{max-width:50%;padding-right:30px;background-position:right 8px center}
 }
 </style>
 </head>
@@ -256,7 +297,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
   const NS_TEXT = { out: 'Немає в наявності', gone: 'Товар зник із сайту' };
   // Відбиток цієї версії сторінки (вписує трекер під час публікації). У даних лежить відбиток найсвіжішої: якщо вони різні,
   // телефон показує стару сторінку зі свого кешу, і її треба перезавантажити.
-  const VV = '43634:ah4riy';
+  const VV = '48501:f36d3l';
   const phone = matchMedia('(max-width:760px)');
   const hint = () => (phone.matches ? 'Пошук' : 'Пошук товару');
   // найвужчі телефони (320–374 px): у сортуванні короткі назви, інакше видно лише «Спершу …»
@@ -271,12 +312,12 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
 
   // Каркас малюється один раз: поле пошуку не перестворюється, тому не губить курсор під час набору.
   function shell() {
-    $('#app').innerHTML = `<header class="head"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><div><h1 id="vh"></h1><p id="vt"></p></div></header><div id="vs"></div>
-      <div class="bar"><nav class="chips" id="vl" aria-label="Списки"></nav>
+    $('#app').innerHTML = `<header class="head"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><div><h1>Трекер цін</h1><p id="vt"></p></div></header><div id="vs"></div>
+      <nav class="chips" id="vl" aria-label="Списки"></nav><div class="bar">
         <div class="tools"><div class="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><label class="sr" for="q">Пошук серед товарів</label><input id="q" type="search" placeholder="${hint()}" autocomplete="off" enterkeyhint="search"></div>
-        <label class="sr" for="sort">Сортування</label><select id="sort">${Object.keys(SORT).map((k) => `<option value="${k}">${SORT[k][narrow.matches ? 1 : 0]}</option>`).join('')}</select></div></div>
-      <div class="chips" id="vb"></div>
-      <div id="vg"></div>
+        <label class="sr" for="sort">Сортування</label><select id="sort">${Object.keys(SORT).map((k) => `<option value="${k}">${SORT[k][narrow.matches ? 1 : 0]}</option>`).join('')}</select></div>
+      <div class="chips" id="vb"></div></div>
+      <section id="vg"></section>
       <p class="note">Сторінка лише для перегляду, оновлюється сама. Ціни й умови можуть змінитись: перед покупкою перевір їх на сайті магазину.</p>`;
   }
 
@@ -296,19 +337,30 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
     if (!lists.some((l) => l.id === st.list)) st.list = lists.length ? lists[0].id : 'all';
     const cur = lists.find((l) => l.id === st.list) || { id: 'all', name: 'Список цін' };
     document.title = cur.name + ' — список цін';
-    $('#vh').textContent = cur.name;
-    $('#vt').textContent = 'Ціни з ' + ['Hotline', ...['E-Katalog', 'Prom', 'Rozetka'].filter((s) => d.cards.some((c) => c.o.some((o) => String(o.r).startsWith('з ' + s))))].join(', ').replace(/, ([^,]+)$/, ' та $1') + ' · оновлено ' + when(d.at);
+    $('#vg').setAttribute('aria-label',cur.name);
+    $('#vt').textContent = 'Ціни з ' + ['Hotline', ...['E-Katalog', 'Prom', 'Rozetka'].filter((s) => d.cards.some((c) => c.o.some((o) => o.sr === s || String(o.r).startsWith('з ' + s))))].join(', ').replace(/, ([^,]+)$/, ' та $1') + ' · оновлено ' + when(d.at);
     // ціни давно не оновлювались (комп'ютер із трекером вимкнений): помітно попереджаємо
     const old = d.at && Date.now() - d.at > 24 * 3600 * 1000;
     $('#vs').innerHTML = old ? `<p class="stale" role="status"><b>Ціни оновлено ${esc(when(d.at))}</b> — понад добу тому. Вони могли змінитися: перед покупкою перевір у магазині.</p>` : '';
-    $('#vl').innerHTML = lists.length > 1 ? lists.map((l) => `<a class="chip tab" href="?l=${encodeURIComponent(l.id)}" data-list="${esc(l.id)}" ${l.id === st.list ? 'aria-current="page"' : ''}>${esc(l.id === 'all' ? 'Усі' : l.name)} · ${d.cards.filter((c) => inList(c, l.id)).length}</a>`).join('') : '';
+    $('#vl').innerHTML = lists.length > 1 ? lists.map((l) => `<a class="chip tab" href="?l=${encodeURIComponent(l.id)}" data-list="${esc(l.id)}" ${l.id === st.list ? 'aria-current="page"' : ''}>${esc(l.id === 'all' ? 'Усі' : l.name)} <small>${d.cards.filter((c) => inList(c, l.id)).length}</small></a>`).join('') : '';
     const outs = d.cards.filter((c) => inList(c, st.list) && nost(c)).length;
     if (!outs) st.inStock = false;
-    $('#vb').innerHTML = (d.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${d.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">Частинами: ${esc(b.name)}</button>`).join('')}` : '')
+    $('#vb').innerHTML = (d.banks.length ? `<button class="chip" data-bank="" aria-pressed="${!st.bank}">Будь-яка оплата</button>${d.banks.map((b) => `<button class="chip" data-bank="${esc(b.id)}" aria-pressed="${st.bank === b.id}">${esc(b.name)}</button>`).join('')}` : '')
       + (outs ? `${d.banks.length ? '<span class="sep"></span>' : ''}<button class="chip" data-instock="1" aria-pressed="${st.inStock}">Лише в наявності</button>` : '');
     $('#vl').scrollLeft = was[0];
     $('#vb').scrollLeft = was[1];
     fades();
+  }
+
+  function bankRows(c) {
+    const banks = [...st.data.banks, ...(st.data.ob || [])].filter(b => st.bank ? b.id === st.bank : st.data.banks.includes(b));
+    if (!banks.length) return '';
+    return '<div class="plans"><div class="caption">З оплатою частинами</div>' + banks.map(b => {
+      const v = c.b[b.id];
+      const term = v?.period > 1 ? v.period + (v.months ? ' міс.' : ' плат.') : v?.t && v.t !== 'оплата частинами є' ? v.t : v ? 'строк невідомий' : '';
+      const mark = b.id === 'mono' ? 'm' : b.id === 'sense' ? 'S' : b.name[0];
+      return `<div class="plan"><i class="${esc(b.id)}" aria-hidden="true">${esc(mark)}</i><div><strong>${esc(b.name)}${term ? ' <small>' + esc(term) + '</small>' : ''}</strong><span>${v ? esc(v.s || 'Магазин не вказано') + (v.over ? ' · з доплатою' : '') : 'немає пропозицій'}</span></div><b>${v ? fmt(v.p) : '—'}</b></div>`;
+    }).join('') + '</div>';
   }
 
   function grid() {
@@ -324,10 +376,13 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       const v = st.bank ? c.b[st.bank] : null;
       const p = price(c);
       const tr = c.tr || 0;
+      const was = p - tr;
+      const pct = !v && !nost(c) && tr < 0 && Number.isFinite(p) && was > 0 ? Math.round(-tr * 1000 / was) / 10 : 0;
+      const trend = !v && tr && p !== Infinity && was > 0 ? `<span class="change ${tr < 0 ? 'down' : 'up'}" title="Ціна ${tr < 0 ? 'впала' : 'зросла'} на ${fmt(Math.abs(tr))} за тиждень (було ${fmt(was)})">${tr < 0 ? '↘' : '↗'} ${fmt(Math.abs(tr))}</span>` : '';
       const out = nost(c);
       const sub = out ? `<p class="vsub">${c.nd ? 'з ' + esc(day(c.nd)) : ''}${c.lp ? ` · остання ціна${c.lp.s ? ' у ' + esc(c.lp.s) : ''}` : ''}</p>`
         : v ? `<p class="vsub">${esc(v.t)}</p>` : c.ns === 'order' ? '<p class="vsub"><span class="tag pre">під замовлення</span></p>'
-        : tr < 0 ? `<p class="vsub down">Ціна впала на ${fmt(-tr)}</p>` : tr > 0 ? `<p class="vsub up">Ціна зросла на ${fmt(tr)}</p>` : '<p class="vsub"></p>';
+        : '';
       // нотатка з Instagram чи Telegram: ціна з поста вручну, «ціна в дірект»; без магазинів — кнопка «Відкрити пост»
       const nt = c.src === 'note' && c.nt ? c.nt : null;
       const shops = nt ? c.o.filter((o) => !o.n).length : c.o.length;
@@ -335,15 +390,16 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
         : nt && nt.w && !c.min ? `<div class="vprice wish">${nt.bu ? `<span>бюджет до</span><b>${fmt(nt.bu)}</b>` : '<span>будь-яка ціна</span>'}</div>`
         : nt && !c.min ? `<div class="vprice"><b>—</b><span>${nt.dm ? 'ціна в дірект' : 'ціну не вказано'}</span></div>`
         : nt && c.min && c.min.x === 'note' && !v ? `<div class="vprice"><b>${fmt(c.min.p)}</b><span>вказано вручну${nt.a ? ' ' + esc(day(nt.a)) : ''}</span></div>`
-        : `<div class="vprice"><b>${p === Infinity ? '—' : fmt(p)}</b><span>${v ? 'у ' + esc(v.s) : c.min ? 'у ' + esc(c.min.s) : 'немає пропозицій'}</span></div>`;
+        : `<div class="vprice"><b>${p === Infinity ? '—' : fmt(p)}</b>${trend}<span class="seller">${v ? 'у ' + esc(v.s) : c.min ? 'у ' + esc(c.min.s) : 'немає пропозицій'}</span></div>`;
       // бажання без посилання й без магазинів — кнопки немає: це просто побажання з описом
       const action = nt && nt.w && !shops ? ''
         : nt && !shops ? `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Відкрити пост</a>`
         : `<button class="btn" data-open="${esc(c.id)}">${out ? 'Детальніше' : `Де купити · ${c.o.length} ${plural(c.o.length, ['магазин', 'магазини', 'магазинів'])}`}</button>`;
-      return `<article class="vcard${out ? ' nostock' : ''}" data-id="${esc(c.id)}"><button class="well vopen" data-open="${esc(c.id)}" aria-label="${out ? esc(NS_TEXT[c.ns]) + ': ' : 'Де купити: '}${esc(c.t)}">${c.img ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : nt && nt.w ? `<span class="ltr" style="background:${letterBg(c.t)}" aria-hidden="true">${esc((String(c.t).replace(/[^\p{L}\p{N}]/gu, '')[0] || '?').toUpperCase())}</span>` : '<span>без фото</span>'}${out ? `<i class="nst">${esc(NS_TEXT[c.ns])}</i>` : nt && nt.n ? `<i class="ntag">${esc(nt.n)}</i>` : ''}</button>
+      return `<article class="vcard${out ? ' nostock' : ''}" data-id="${esc(c.id)}"><button class="well vopen" data-open="${esc(c.id)}" aria-label="${out ? esc(NS_TEXT[c.ns]) + ': ' : 'Де купити: '}${esc(c.t)}">${c.img ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : nt && nt.w ? `<span class="ltr" style="background:${letterBg(c.t)}" aria-hidden="true">${esc((String(c.t).replace(/[^\p{L}\p{N}]/gu, '')[0] || '?').toUpperCase())}</span>` : '<span>без фото</span>'}${pct ? `<i class="weekly" title="Зміна ціни за тиждень">−${String(pct).replace('.',',')} %</i>` : ''}${out ? `<i class="nst">${esc(NS_TEXT[c.ns])}</i>` : nt && nt.n ? `<i class="ntag">${esc(nt.n)}</i>` : ''}</button>
         <h3>${esc(c.t)}</h3>${wd ? `<p class="vdesc">${esc(c.d || '')}</p>` : ''}
         ${priceRow}
         ${sub}
+        ${!out && shops && c.min ? bankRows(c) : ''}
         ${action}</article>`;
     }).join('');
     $('#vg').innerHTML = html ? `<div class="grid${wd ? ' wd' : ''}">${html}</div>`
@@ -409,7 +465,7 @@ dialog[open]{display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior
       return `<div class="vrow"><div class="c"><span><b>${esc(o.s)}</b>${o.md ? `<span class="tag">${esc(o.md)}</span>` : ''}${plain ? '<span class="tag nohttps" title="Сайт без захищеного з’єднання: не вводь там дані картки">без https</span>' : ''}</span><small>${esc(info)}</small></div>
         <div class="c">${b ? `<span>${esc(b.t)}</span>` : (mine.length ? `<small>Оплата частинами</small><span>${esc(mine.join(', '))}</span>` : `<small>${o.u || o.r === 'з E-Katalog' ? 'Оплату частинами уточнюй у магазині' : 'Без оплати частинами'}</small>`)}</div>
         <div class="c"><span class="${o.free ? 'free' : ''}">${esc(o.dl || 'доставку уточнюй у магазині')}</span><small>${esc(o.fr)}</small></div>
-        <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : ''}</small></div>
+        <div class="c p"><b>${fmt(total(o))}</b><small>${b && b.tot ? 'готівкою ' + fmt(o.p) : o.old > o.p ? `<s>${fmt(o.old)}</s> · −${Math.round(100*(1-o.p/o.old))}%` : ''}</small></div>
         <a class="btn dark" href="${esc(o.go)}" target="_blank" rel="noopener noreferrer">У магазин</a>${tl}</div>`;
     }).join('') + (cut ? `<button class="btn showall" data-all="1">Показати всі ${offers.length} ${plural(offers.length, ['магазин', 'магазини', 'магазинів'])}</button>` : '');
     const shops = (n) => `${n} ${plural(n, ['магазин', 'магазини', 'магазинів'])}`;
